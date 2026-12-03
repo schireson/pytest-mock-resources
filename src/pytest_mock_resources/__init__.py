@@ -12,6 +12,7 @@ from pytest_mock_resources.credentials import Credentials
 from pytest_mock_resources.fixture import (
     create_mongo_fixture,
     create_moto_fixture,
+    create_mssql_fixture,
     create_mysql_fixture,
     create_postgres_config_fixture,
     create_postgres_container_fixture,
@@ -60,6 +61,7 @@ __all__ = [
     "S3Object",
     "create_mongo_fixture",
     "create_moto_fixture",
+    "create_mssql_fixture",
     "create_mysql_fixture",
     "create_postgres_fixture",
     "create_postgres_config_fixture",

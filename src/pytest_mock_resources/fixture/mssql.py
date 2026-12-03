@@ -1,7 +1,10 @@
+import uuid
+
 import pytest
+from sqlalchemy import text
 
 from pytest_mock_resources.container.base import get_container
-from pytest_mock_resources.container.mssql import MssqlConfig
+from pytest_mock_resources.container.mssql import get_sqlalchemy_engine, MssqlConfig
 
 
 @pytest.fixture(scope="session")
@@ -19,3 +22,32 @@ def pmr_mssql_config():
 @pytest.fixture(scope="session")
 def pmr_mssql_container(pytestconfig, pmr_mssql_config):
     yield from get_container(pytestconfig, pmr_mssql_config, interval=1, retries=60)
+
+
+def create_mssql_fixture():
+    """Produce a SQL Server fixture.
+
+    Any number of fixture functions can be created. Under the hood they will all share the same
+    database server, and each test gets its own newly created database.
+    """
+
+    @pytest.fixture
+    def _(pmr_mssql_container, pmr_mssql_config):
+        database_name = _create_clean_database(pmr_mssql_config)
+        engine = get_sqlalchemy_engine(pmr_mssql_config, database_name)
+        yield engine
+        engine.dispose()
+
+    return _
+
+
+def _create_clean_database(config):
+    # A random name needs no shared counter, so concurrent workers can't race over one.
+    database_name = f"pytest_mock_resource_db_{uuid.uuid4().hex}"
+
+    root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
+    with root_engine.connect() as conn:
+        conn.execute(text(f"CREATE DATABASE [{database_name}]"))
+    root_engine.dispose()
+
+    return database_name

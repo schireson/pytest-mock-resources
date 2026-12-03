@@ -11,6 +11,7 @@ from pytest_mock_resources.fixture.moto import (
     S3Object,
 )
 from pytest_mock_resources.fixture.mssql import (
+    create_mssql_fixture,
     pmr_mssql_config,
     pmr_mssql_container,
 )
@@ -43,6 +44,7 @@ __all__ = [
     "S3Object",
     "create_mongo_fixture",
     "create_moto_fixture",
+    "create_mssql_fixture",
     "create_mysql_fixture",
     "create_postgres_fixture",
     "create_postgres_config_fixture",
