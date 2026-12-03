@@ -1,5 +1,4 @@
 import logging
-import warnings
 from typing import cast, Optional
 
 import pytest
@@ -17,7 +16,13 @@ from pytest_mock_resources.container.postgres import (
     get_sqlalchemy_engine,
     PostgresConfig,
 )
-from pytest_mock_resources.fixture.base import asyncio_fixture, generate_fixture_id, Scope
+from pytest_mock_resources.fixture.base import (
+    asyncio_fixture,
+    DatabaseDropWarning,
+    generate_fixture_id,
+    Scope,
+    warn_drop_failed,
+)
 from pytest_mock_resources.hooks import use_cleanup_databases
 from pytest_mock_resources.sqlalchemy import (
     bifurcate_actions,
@@ -47,10 +52,6 @@ class DatabaseExistsError(RuntimeError):
     sentinel for gracefully continuing among test workers which attempt to create
     the same database.
     """
-
-
-class DatabaseDropWarning(UserWarning):
-    """Warn when a per-test database could not be dropped at fixture teardown."""
 
 
 def create_postgres_config_fixture(
@@ -407,7 +408,7 @@ def _drop_database(pmr_config, database_name):
             root_conn.execute(_build_drop_statement(database_name))
 
     except sqlalchemy.exc.SQLAlchemyError as e:
-        _warn_drop_failed(database_name, e)
+        warn_drop_failed(database_name, e)
 
     finally:
         root_engine.dispose()
@@ -423,7 +424,7 @@ async def _drop_database_async(pmr_config, database_name):
             await root_conn.execute(_build_drop_statement(database_name))
 
     except sqlalchemy.exc.SQLAlchemyError as e:
-        _warn_drop_failed(database_name, e)
+        warn_drop_failed(database_name, e)
 
     finally:
         await root_engine.dispose()
@@ -440,14 +441,6 @@ def _build_terminate_statement(database_name):
 
 def _build_drop_statement(database_name):
     return text(f'DROP DATABASE IF EXISTS "{database_name}"')
-
-
-def _warn_drop_failed(database_name, error):
-    warnings.warn(
-        f"Failed to drop database {database_name!r} at fixture teardown: {error}",
-        DatabaseDropWarning,
-        stacklevel=2,
-    )
 
 
 def _generate_database_name(conn):

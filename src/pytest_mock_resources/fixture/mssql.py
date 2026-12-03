@@ -107,7 +107,7 @@ def _create_clean_database(config):
                     " CREATE TABLE pytest_mock_resource_db (id INT IDENTITY PRIMARY KEY)"
                 )
             )
-        except sqlalchemy.exc.OperationalError as e:
+        except sqlalchemy.exc.OperationalError as e:  # pragma: no cover
             # Another process can create the table between the check and the CREATE TABLE.
             if e.orig.args[0] != _TABLE_ALREADY_EXISTS:
                 raise
