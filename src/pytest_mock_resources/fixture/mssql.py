@@ -5,6 +5,7 @@ from sqlalchemy import text
 
 from pytest_mock_resources.container.base import get_container
 from pytest_mock_resources.container.mssql import get_sqlalchemy_engine, MssqlConfig
+from pytest_mock_resources.sqlalchemy import EngineManager
 
 
 @pytest.fixture(scope="session")
@@ -24,7 +25,7 @@ def pmr_mssql_container(pytestconfig, pmr_mssql_config):
     yield from get_container(pytestconfig, pmr_mssql_config, interval=1, retries=60)
 
 
-def create_mssql_fixture():
+def create_mssql_fixture(*ordered_actions):
     """Produce a SQL Server fixture.
 
     Any number of fixture functions can be created. Under the hood they will all share the same
@@ -35,8 +36,10 @@ def create_mssql_fixture():
     def _(pmr_mssql_container, pmr_mssql_config):
         database_name = _create_clean_database(pmr_mssql_config)
         engine = get_sqlalchemy_engine(pmr_mssql_config, database_name)
-        yield engine
-        engine.dispose()
+
+        engine_manager = EngineManager.create(fixture="mssql", dynamic_actions=ordered_actions)
+        for _, conn in engine_manager.manage_sync(engine):
+            yield conn
 
     return _
 
