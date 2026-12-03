@@ -88,7 +88,9 @@ mssql_with_some_tables = create_mssql_fixture(TwoTableBase, tables=["kept"])
 
 def test_mssql_fixture_with_tables_creates_only_those_tables(mssql_with_some_tables):
     with mssql_with_some_tables.connect() as conn:
-        table_names = conn.execute(text("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES")).scalars().all()
+        table_names = (
+            conn.execute(text("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES")).scalars().all()
+        )
 
     assert ["kept"] == table_names
 
