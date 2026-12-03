@@ -19,7 +19,7 @@ def pytest_addoption(parser):
     )
     parser.addini(
         "pmr_cleanup_databases",
-        "Optionally disable dropping the per-test databases created by postgres fixtures",
+        "Optionally disable dropping the per-test databases created by postgres, redshift and mssql fixtures",
         type="bool",
         default=True,
     )
@@ -50,14 +50,14 @@ def pytest_addoption(parser):
         "--pmr-cleanup-databases",
         action="store_true",
         default=None,
-        help="Drop the per-test databases created by postgres fixtures when their scope ends",
+        help="Drop the per-test databases created by postgres, redshift and mssql fixtures when their scope ends",
         dest="pmr_cleanup_databases",
     )
     group.addoption(
         "--no-pmr-cleanup-databases",
         action="store_false",
         default=None,
-        help="Keep the per-test databases created by postgres fixtures",
+        help="Keep the per-test databases created by postgres, redshift and mssql fixtures",
         dest="pmr_cleanup_databases",
     )
     group.addoption(
