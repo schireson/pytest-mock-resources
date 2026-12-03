@@ -1,9 +1,10 @@
 from unittest import mock
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import Column, create_engine, Integer, text
 from sqlalchemy.engine import URL
 
 from pytest_mock_resources import create_mssql_fixture, MssqlConfig
+from pytest_mock_resources.compat.sqlalchemy import declarative_base
 
 
 def test_mssql_container_accepts_queries_on_its_root_database(pmr_mssql_container):
@@ -43,3 +44,25 @@ def test_two_mssql_fixtures_in_one_test_are_connected_to_different_databases(mss
         database_name_2 = conn.execute(text("SELECT DB_NAME()")).scalar()
 
     assert database_name != database_name_2
+
+
+SchemaBase = declarative_base()
+
+
+class Thing(SchemaBase):
+    __tablename__ = "thing"
+    __table_args__ = {"schema": "stuff"}
+
+    id = Column(Integer, primary_key=True)
+
+
+mssql_with_schema = create_mssql_fixture(SchemaBase)
+
+
+def test_mssql_fixture_creates_tables_in_a_non_default_schema(mssql_with_schema):
+    with mssql_with_schema.connect() as conn:
+        tables = conn.execute(
+            text("SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES")
+        ).fetchall()
+
+    assert [("stuff", "thing")] == [tuple(table) for table in tables]
