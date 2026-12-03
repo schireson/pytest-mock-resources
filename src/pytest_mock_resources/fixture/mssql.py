@@ -5,6 +5,7 @@ from sqlalchemy import text
 
 from pytest_mock_resources.container.base import get_container
 from pytest_mock_resources.container.mssql import get_sqlalchemy_engine, MssqlConfig
+from pytest_mock_resources.hooks import use_cleanup_databases
 from pytest_mock_resources.sqlalchemy import EngineManager
 
 
@@ -47,9 +48,12 @@ def create_mssql_fixture(*ordered_actions, tables=None, session=None, engine_kwa
     }
 
     @pytest.fixture
-    def _(pmr_mssql_container, pmr_mssql_config):
+    def _(pytestconfig, pmr_mssql_container, pmr_mssql_config):
         fixture = _sync_fixture(
-            pmr_mssql_config, engine_manager_kwargs, engine_kwargs or {}, cleanup_databases=False
+            pmr_mssql_config,
+            engine_manager_kwargs,
+            engine_kwargs or {},
+            cleanup_databases=use_cleanup_databases(pytestconfig),
         )
         for _, conn in fixture:
             yield conn
@@ -72,6 +76,10 @@ def _sync_fixture(pmr_config, engine_manager_kwargs, engine_kwargs, *, cleanup_d
 def _drop_database(config, database_name):
     root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
     with root_engine.connect() as conn:
+        # SQL Server refuses to drop a database with open connections, so roll those back first.
+        conn.execute(
+            text(f"ALTER DATABASE [{database_name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
+        )
         conn.execute(text(f"DROP DATABASE [{database_name}]"))
     root_engine.dispose()
 

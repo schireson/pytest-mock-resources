@@ -1,7 +1,11 @@
+import pytest
 from sqlalchemy import text
 
+from pytest_mock_resources import create_mssql_fixture
 from pytest_mock_resources.container.mssql import get_sqlalchemy_engine
 from pytest_mock_resources.fixture.mssql import _sync_fixture
+
+mssql_default = create_mssql_fixture()
 
 MANAGER_KWARGS = {
     "dynamic_actions": (),
@@ -19,6 +23,36 @@ def test_database_is_dropped_when_enabled(pmr_mssql_container, pmr_mssql_config)
     fixture.close()
 
     assert database_name not in list_databases(pmr_mssql_config)
+
+
+def test_database_is_dropped_with_leaked_connection(pmr_mssql_container, pmr_mssql_config):
+    fixture = _sync_fixture(pmr_mssql_config, MANAGER_KWARGS, {}, cleanup_databases=True)
+    engine, _ = next(fixture)
+    database_name = engine.url.database
+    leaked_engine = get_sqlalchemy_engine(pmr_mssql_config, database_name)
+    leaked_conn = leaked_engine.connect()
+
+    fixture.close()
+
+    assert database_name not in list_databases(pmr_mssql_config)
+    leaked_conn.invalidate()
+    leaked_engine.dispose()
+
+
+def test_database_is_dropped_by_default(assert_databases_dropped, mssql_default):
+    assert_databases_dropped.append(mssql_default.url.database)
+
+
+# NOTE: Fixtures are torn down in reverse order of setup. The tests above request these fixtures
+#       before the mssql fixture, so their teardown runs after the mssql database is handled.
+@pytest.fixture
+def assert_databases_dropped(pmr_mssql_container, pmr_mssql_config):
+    database_names = []
+
+    yield database_names
+
+    assert len(database_names) == 1
+    assert set(list_databases(pmr_mssql_config)).isdisjoint(database_names)
 
 
 def list_databases(config):
