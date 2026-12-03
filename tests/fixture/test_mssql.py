@@ -1,5 +1,9 @@
+from unittest import mock
+
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+
+from pytest_mock_resources import MssqlConfig
 
 
 def test_mssql_container_accepts_queries_on_its_root_database(pmr_mssql_container):
@@ -19,3 +23,10 @@ def test_mssql_container_accepts_queries_on_its_root_database(pmr_mssql_containe
 
     engine.dispose()
     assert result == config.root_database
+
+
+def test_mssql_config_in_ci_uses_sql_servers_standard_port():
+    with mock.patch.dict("os.environ", {"CI": "true"}, clear=True):
+        config = MssqlConfig()
+
+        assert config.port == 1433

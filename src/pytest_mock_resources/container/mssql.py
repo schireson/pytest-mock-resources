@@ -17,6 +17,8 @@ class MssqlConfig(DockerContainerConfig):
             Defaults to :code:`"localhost"`.
         port (int): The port to bind the container to.
             Defaults to :code:`1533`.
+        ci_port (int): The port to bind the container to when a CI environment is detected.
+            Defaults to :code:`1433`.
         username (str): The login PMR connects with.
             Defaults to :code:`"sa"`.
         password (str): The password of the :code:`sa` login. SQL Server refuses to start
@@ -34,6 +36,7 @@ class MssqlConfig(DockerContainerConfig):
         "image",
         "host",
         "port",
+        "ci_port",
         "username",
         "password",
         "root_database",
@@ -42,6 +45,7 @@ class MssqlConfig(DockerContainerConfig):
     _fields_defaults: ClassVar[dict] = {
         "image": "mcr.microsoft.com/mssql/server:2022-latest",
         "port": 1533,
+        "ci_port": 1433,
         "username": "sa",
         "password": "Pmr-Passw0rd",
         "root_database": "master",
