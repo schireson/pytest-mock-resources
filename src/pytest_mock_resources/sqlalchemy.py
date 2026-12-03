@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 
 
 class Rows(AbstractAction):
-    fixtures = ("mysql", "postgres", "redshift", "sqlite")
+    fixtures = ("mysql", "mssql", "postgres", "redshift", "sqlite")
     static_safe = True
 
     def __init__(self, *rows):
