@@ -66,3 +66,28 @@ def test_mssql_fixture_creates_tables_in_a_non_default_schema(mssql_with_schema)
         ).fetchall()
 
     assert [("stuff", "thing")] == [tuple(table) for table in tables]
+
+
+TwoTableBase = declarative_base()
+
+
+class Kept(TwoTableBase):
+    __tablename__ = "kept"
+
+    id = Column(Integer, primary_key=True)
+
+
+class Skipped(TwoTableBase):
+    __tablename__ = "skipped"
+
+    id = Column(Integer, primary_key=True)
+
+
+mssql_with_some_tables = create_mssql_fixture(TwoTableBase, tables=["kept"])
+
+
+def test_mssql_fixture_with_tables_creates_only_those_tables(mssql_with_some_tables):
+    with mssql_with_some_tables.connect() as conn:
+        table_names = conn.execute(text("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES")).scalars().all()
+
+    assert ["kept"] == table_names
