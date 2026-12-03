@@ -91,3 +91,15 @@ def test_mssql_fixture_with_tables_creates_only_those_tables(mssql_with_some_tab
         table_names = conn.execute(text("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES")).scalars().all()
 
     assert ["kept"] == table_names
+
+
+# Any engine keyword argument would do; execution_options can be read back from the engine.
+mssql_with_engine_kwargs = create_mssql_fixture(
+    engine_kwargs={"execution_options": {"arbitrary_option": "arbitrary value"}}
+)
+
+
+def test_mssql_fixture_creates_its_engine_with_engine_kwargs(mssql_with_engine_kwargs):
+    options = mssql_with_engine_kwargs.get_execution_options()
+
+    assert options["arbitrary_option"] == "arbitrary value"
