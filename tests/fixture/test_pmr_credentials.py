@@ -109,17 +109,13 @@ def verify_relational(connection, credentials, session=False):
     """Verify connection to the same database as the one given to the test function, using credentials."""
     assert credentials
 
-    queries = [
-        text("create table foo (id integer)"),
-        text("commit"),
-    ]
+    create_table = text("create table foo (id integer)")
     if not session:
         with connection.begin() as conn:
-            for query in queries:
-                conn.execute(query)
+            conn.execute(create_table)
     else:
-        for query in queries:
-            connection.execute(query)
+        connection.execute(create_table)
+        connection.execute(text("commit"))
 
     manual_engine = create_engine(credentials.as_url())
     with manual_engine.connect() as conn:
