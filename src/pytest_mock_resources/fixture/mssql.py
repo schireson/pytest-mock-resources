@@ -83,9 +83,14 @@ def _drop_database(config, database_name):
     with root_engine.connect() as conn:
         # SQL Server refuses to drop a database with open connections, so roll those back first.
         conn.execute(
-            text(f"ALTER DATABASE [{database_name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
+            text(
+                f"IF DB_ID(N'{database_name}') IS NOT NULL"
+                " BEGIN"
+                f" ALTER DATABASE [{database_name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;"
+                f" DROP DATABASE [{database_name}];"
+                " END"
+            )
         )
-        conn.execute(text(f"DROP DATABASE [{database_name}]"))
     root_engine.dispose()
 
 
