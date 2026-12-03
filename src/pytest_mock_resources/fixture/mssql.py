@@ -40,18 +40,27 @@ def create_mssql_fixture(*ordered_actions, tables=None, session=None, engine_kwa
         engine_kwargs: Optional set of kwargs to send into the engine on creation.
     """
 
+    engine_manager_kwargs = {
+        "dynamic_actions": ordered_actions,
+        "tables": tables,
+        "session": session,
+    }
+
     @pytest.fixture
     def _(pmr_mssql_container, pmr_mssql_config):
-        database_name = _create_clean_database(pmr_mssql_config)
-        engine = get_sqlalchemy_engine(pmr_mssql_config, database_name, **(engine_kwargs or {}))
-
-        engine_manager = EngineManager.create(
-            fixture="mssql", dynamic_actions=ordered_actions, tables=tables, session=session
-        )
-        for _, conn in engine_manager.manage_sync(engine):
+        fixture = _sync_fixture(pmr_mssql_config, engine_manager_kwargs, engine_kwargs or {})
+        for _, conn in fixture:
             yield conn
 
     return _
+
+
+def _sync_fixture(pmr_config, engine_manager_kwargs, engine_kwargs):
+    database_name = _create_clean_database(pmr_config)
+    engine = get_sqlalchemy_engine(pmr_config, database_name, **engine_kwargs)
+
+    engine_manager = EngineManager.create(fixture="mssql", **engine_manager_kwargs)
+    yield from engine_manager.manage_sync(engine)
 
 
 def _create_clean_database(config):
