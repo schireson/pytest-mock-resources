@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from pytest_mock_resources.container.base import get_container
 from pytest_mock_resources.container.mssql import get_sqlalchemy_engine, MssqlConfig
+from pytest_mock_resources.fixture.base import warn_drop_failed
 from pytest_mock_resources.hooks import use_cleanup_databases
 from pytest_mock_resources.sqlalchemy import EngineManager
 
@@ -79,19 +80,24 @@ def _sync_fixture(pmr_config, engine_manager_kwargs, engine_kwargs, *, cleanup_d
 
 
 def _drop_database(config, database_name):
-    root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
-    with root_engine.connect() as conn:
-        # SQL Server refuses to drop a database with open connections, so roll those back first.
-        conn.execute(
-            text(
-                f"IF DB_ID(N'{database_name}') IS NOT NULL"
-                " BEGIN"
-                f" ALTER DATABASE [{database_name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;"
-                f" DROP DATABASE [{database_name}];"
-                " END"
-            )
+    try:
+        root_engine = get_sqlalchemy_engine(
+            config, config.root_database, isolation_level="AUTOCOMMIT"
         )
-    root_engine.dispose()
+        with root_engine.connect() as conn:
+            # SQL Server refuses to drop a database with open connections, so roll those back first.
+            conn.execute(
+                text(
+                    f"IF DB_ID(N'{database_name}') IS NOT NULL"
+                    " BEGIN"
+                    f" ALTER DATABASE [{database_name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;"
+                    f" DROP DATABASE [{database_name}];"
+                    " END"
+                )
+            )
+        root_engine.dispose()
+    except sqlalchemy.exc.SQLAlchemyError as e:
+        warn_drop_failed(database_name, e)
 
 
 _TABLE_ALREADY_EXISTS = 2714

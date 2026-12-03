@@ -1,8 +1,11 @@
+import copy
+
 import pytest
 from sqlalchemy import text
 
 from pytest_mock_resources import create_mssql_fixture
 from pytest_mock_resources.container.mssql import get_sqlalchemy_engine
+from pytest_mock_resources.fixture.base import DatabaseDropWarning
 from pytest_mock_resources.fixture.mssql import _sync_fixture
 
 mssql_default = create_mssql_fixture()
@@ -61,6 +64,23 @@ def test_already_dropped_database_is_ignored(pmr_mssql_container, pmr_mssql_conf
     fixture.close()
 
     assert database_name not in list_databases(pmr_mssql_config)
+
+
+def test_drop_failure_warns_with_database_name(pmr_mssql_container, pmr_mssql_config):
+    unreachable_config = copy.copy(pmr_mssql_config)
+    fixture = _sync_fixture(unreachable_config, MANAGER_KWARGS, {}, cleanup_databases=True)
+    engine, _ = next(fixture)
+    database_name = engine.url.database
+    unreachable_config.set("root_database", "pmr_missing_root_database")
+
+    with pytest.warns(DatabaseDropWarning) as warning_records:
+        fixture.close()
+
+    assert len(warning_records) == 1
+    message = str(warning_records[0].message)
+    assert message.startswith(f"Failed to drop database '{database_name}' at fixture teardown: ")
+    assert database_name in list_databases(pmr_mssql_config)
+    drop_database(pmr_mssql_config, database_name)
 
 
 def test_database_is_dropped_by_default(assert_databases_dropped, mssql_default):
