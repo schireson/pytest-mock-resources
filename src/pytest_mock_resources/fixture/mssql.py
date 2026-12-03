@@ -48,19 +48,32 @@ def create_mssql_fixture(*ordered_actions, tables=None, session=None, engine_kwa
 
     @pytest.fixture
     def _(pmr_mssql_container, pmr_mssql_config):
-        fixture = _sync_fixture(pmr_mssql_config, engine_manager_kwargs, engine_kwargs or {})
+        fixture = _sync_fixture(
+            pmr_mssql_config, engine_manager_kwargs, engine_kwargs or {}, cleanup_databases=False
+        )
         for _, conn in fixture:
             yield conn
 
     return _
 
 
-def _sync_fixture(pmr_config, engine_manager_kwargs, engine_kwargs):
+def _sync_fixture(pmr_config, engine_manager_kwargs, engine_kwargs, *, cleanup_databases):
     database_name = _create_clean_database(pmr_config)
     engine = get_sqlalchemy_engine(pmr_config, database_name, **engine_kwargs)
 
     engine_manager = EngineManager.create(fixture="mssql", **engine_manager_kwargs)
-    yield from engine_manager.manage_sync(engine)
+    try:
+        yield from engine_manager.manage_sync(engine)
+    finally:
+        if cleanup_databases:
+            _drop_database(pmr_config, database_name)
+
+
+def _drop_database(config, database_name):
+    root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
+    with root_engine.connect() as conn:
+        conn.execute(text(f"DROP DATABASE [{database_name}]"))
+    root_engine.dispose()
 
 
 def _create_clean_database(config):
