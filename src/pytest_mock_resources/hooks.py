@@ -1,7 +1,7 @@
 import os
 import warnings
 
-_resource_kinds = ["postgres", "redshift", "mongo", "redis", "mysql", "moto"]
+_resource_kinds = ["postgres", "redshift", "mongo", "redis", "mysql", "mssql", "moto"]
 
 
 def pytest_addoption(parser):

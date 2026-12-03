@@ -29,6 +29,7 @@ mongo = ["pymongo", "python-on-whales>=0.22.0", "filelock"]
 moto = ["boto3", "python-on-whales>=0.22.0", "filelock"]
 redis = ["redis", "python-on-whales>=0.22.0", "filelock"]
 mysql = ["pymysql>=1.0", "python-on-whales>=0.22.0", "filelock"]
+mssql = ["pymssql>=2.2", "python-on-whales>=0.22.0", "filelock"]
 
 [project.urls]
 Repository = "https://github.com/schireson/pytest-mock-resources"
@@ -118,7 +119,7 @@ addopts = "--doctest-modules -vv --ff --strict-markers"
 norecursedirs = ".* build dist *.egg tests/examples"
 pytester_example_dir = "tests/examples"
 pmr_multiprocess_safe = true
-markers = ["postgres", "redshift", "mongo", "redis", "mysql"]
+markers = ["postgres", "redshift", "mongo", "redis", "mysql", "mssql"]
 filterwarnings = [
     "error",
     "ignore:There is no current event loop:DeprecationWarning",
