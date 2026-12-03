@@ -1,6 +1,5 @@
-import uuid
-
 import pytest
+import sqlalchemy
 from sqlalchemy import text
 
 from pytest_mock_resources.container.base import get_container
@@ -41,8 +40,12 @@ def create_mssql_fixture(
         session: Whether to return a session instead of an engine directly. This can
             either be a bool or a callable capable of producing a session.
         engine_kwargs: Optional set of kwargs to send into the engine on creation.
+        cleanup_databases: When True, the per-test database created by this fixture is dropped
+            when the fixture's scope ends, even if the test failed. Connections still open to it
+            are rolled back first. When left unspecified, this follows the
+            `--pmr-cleanup-databases`/`--no-pmr-cleanup-databases` command line flags, then the
+            `pmr_cleanup_databases` ini setting, and otherwise defaults to True.
     """
-
     engine_manager_kwargs = {
         "dynamic_actions": ordered_actions,
         "tables": tables,
@@ -86,12 +89,29 @@ def _drop_database(config, database_name):
     root_engine.dispose()
 
 
-def _create_clean_database(config):
-    # A random name needs no shared counter, so concurrent workers can't race over one.
-    database_name = f"pytest_mock_resource_db_{uuid.uuid4().hex}"
+_TABLE_ALREADY_EXISTS = 2714
 
+
+def _create_clean_database(config):
     root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
     with root_engine.connect() as conn:
+        try:
+            conn.execute(
+                text(
+                    "IF OBJECT_ID(N'pytest_mock_resource_db') IS NULL"
+                    " CREATE TABLE pytest_mock_resource_db (id INT IDENTITY PRIMARY KEY)"
+                )
+            )
+        except sqlalchemy.exc.OperationalError as e:
+            # Another process can create the table between the check and the CREATE TABLE.
+            if e.orig.args[0] != _TABLE_ALREADY_EXISTS:
+                raise
+
+        result = conn.execute(
+            text("INSERT INTO pytest_mock_resource_db OUTPUT inserted.id DEFAULT VALUES")
+        )
+        database_name = f"pytest_mock_resource_db_{result.scalar()}"
+
         conn.execute(text(f"CREATE DATABASE [{database_name}]"))
     root_engine.dispose()
 
