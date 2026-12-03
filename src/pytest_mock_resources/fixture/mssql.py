@@ -26,7 +26,9 @@ def pmr_mssql_container(pytestconfig, pmr_mssql_config):
     yield from get_container(pytestconfig, pmr_mssql_config, interval=1, retries=60)
 
 
-def create_mssql_fixture(*ordered_actions, tables=None, session=None, engine_kwargs=None):
+def create_mssql_fixture(
+    *ordered_actions, tables=None, session=None, engine_kwargs=None, cleanup_databases=None
+):
     """Produce a SQL Server fixture.
 
     Any number of fixture functions can be created. Under the hood they will all share the same
@@ -53,7 +55,7 @@ def create_mssql_fixture(*ordered_actions, tables=None, session=None, engine_kwa
             pmr_mssql_config,
             engine_manager_kwargs,
             engine_kwargs or {},
-            cleanup_databases=use_cleanup_databases(pytestconfig),
+            cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
         )
         for _, conn in fixture:
             yield conn
