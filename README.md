@@ -115,6 +115,12 @@ def test_view_function_user_with_purchases(pg):
   from pytest_mock_resources import create_mysql_fixture
   ```
 
+- SQL Server
+
+  ```python
+  from pytest_mock_resources import create_mssql_fixture
+  ```
+
 - Moto
 
   ```python
@@ -169,6 +175,9 @@ pip install "pytest-mock-resources[postgres-async]"
 
 # Installs pymysql driver
 pip install "pytest-mock-resources[mysql]"
+
+# Installs pymssql driver
+pip install "pytest-mock-resources[mssql]"
 ```
 
 ## Possible Future Resources

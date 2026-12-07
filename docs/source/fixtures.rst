@@ -29,6 +29,7 @@ See :ref:`Config` for information on customizing the configuration for docker-ba
    Postgres <postgres>
    Redshift <redshift>
    SQLite <sqlite>
+   SQL Server <mssql>
    Mongo <mongo>
    Moto <moto>
    Redis <redis>
