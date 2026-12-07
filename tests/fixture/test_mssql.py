@@ -127,3 +127,13 @@ def test_module_scoped_mssql_fixture_gives_each_test_in_the_module_the_same_data
     result = pytester.runpytest_subprocess()
 
     result.assert_outcomes(passed=2)
+
+
+mssql_with_autocommit = create_mssql_fixture(engine_kwargs={"isolation_level": "AUTOCOMMIT"})
+
+
+def test_mssql_fixture_accepts_an_autocommit_engine(mssql_with_autocommit):
+    with mssql_with_autocommit.connect() as conn:
+        result = conn.execute(text("SELECT 1")).scalar()
+
+    assert result == 1

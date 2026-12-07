@@ -318,8 +318,9 @@ def commit(conn):
         if conn.dialect.name == "mssql":
             # After a COMMIT statement SQL Server has no open transaction, so the driver's own commit
             # when the surrounding transaction ends would fail. Opening the next one keeps the same
-            # commit point a bare COMMIT gives other databases.
-            return conn.execute(text("COMMIT; BEGIN TRANSACTION"))
+            # commit point a bare COMMIT gives other databases. An autocommit connection has no
+            # transaction to commit, and a COMMIT there fails too.
+            return conn.execute(text("IF @@TRANCOUNT > 0 BEGIN COMMIT; BEGIN TRANSACTION END"))
 
         return conn.execute(text("COMMIT"))
     except sqlalchemy.exc.InvalidRequestError:
