@@ -5,8 +5,9 @@ from sqlalchemy import text
 
 from pytest_mock_resources import create_mssql_fixture
 from pytest_mock_resources.container.mssql import get_sqlalchemy_engine
+from pytest_mock_resources.fixture import mssql as mssql_fixture
 from pytest_mock_resources.fixture.base import DatabaseDropWarning
-from pytest_mock_resources.fixture.mssql import _sync_fixture
+from pytest_mock_resources.fixture.mssql import _create_clean_database, _sync_fixture
 
 mssql_default = create_mssql_fixture()
 mssql_disabled = create_mssql_fixture(cleanup_databases=False)
@@ -64,6 +65,27 @@ def test_already_dropped_database_is_ignored(pmr_mssql_container, pmr_mssql_conf
     fixture.close()
 
     assert database_name not in list_databases(pmr_mssql_config)
+
+
+def test_no_database_is_left_behind_when_an_action_is_invalid(
+    pmr_mssql_container, pmr_mssql_config, monkeypatch
+):
+    created = []
+
+    def record_created_database(config):
+        database_name = _create_clean_database(config)
+        created.append(database_name)
+        return database_name
+
+    monkeypatch.setattr(mssql_fixture, "_create_clean_database", record_created_database)
+    fixture = _sync_fixture(
+        pmr_mssql_config, dict(MANAGER_KWARGS, dynamic_actions=(42,)), {}, cleanup_databases=True
+    )
+
+    with pytest.raises(ValueError, match="`42` invalid"):
+        next(fixture)
+
+    assert set(list_databases(pmr_mssql_config)).isdisjoint(created)
 
 
 def test_drop_failure_warns_with_database_name(pmr_mssql_container, pmr_mssql_config):

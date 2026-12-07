@@ -74,11 +74,11 @@ def create_mssql_fixture(
 
 
 def _sync_fixture(pmr_config, engine_manager_kwargs, engine_kwargs, *, cleanup_databases):
-    database_name = _create_clean_database(pmr_config)
-    engine = get_sqlalchemy_engine(pmr_config, database_name, **engine_kwargs)
-
     engine_manager = EngineManager.create(fixture="mssql", **engine_manager_kwargs)
+
+    database_name = _create_clean_database(pmr_config)
     try:
+        engine = get_sqlalchemy_engine(pmr_config, database_name, **engine_kwargs)
         yield from engine_manager.manage_sync(engine)
     finally:
         if cleanup_databases:
