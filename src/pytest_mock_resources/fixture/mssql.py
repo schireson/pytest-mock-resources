@@ -90,18 +90,21 @@ def _drop_database(config, database_name):
         root_engine = get_sqlalchemy_engine(
             config, config.root_database, isolation_level="AUTOCOMMIT"
         )
-        with root_engine.connect() as conn:
-            # SQL Server refuses to drop a database with open connections, so roll those back first.
-            conn.execute(
-                text(
-                    f"IF DB_ID(N'{database_name}') IS NOT NULL"
-                    " BEGIN"
-                    f" ALTER DATABASE [{database_name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;"
-                    f" DROP DATABASE [{database_name}];"
-                    " END"
+        try:
+            with root_engine.connect() as conn:
+                # SQL Server refuses to drop a database with open connections, so roll those back
+                # first.
+                conn.execute(
+                    text(
+                        f"IF DB_ID(N'{database_name}') IS NOT NULL"
+                        " BEGIN"
+                        f" ALTER DATABASE [{database_name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;"
+                        f" DROP DATABASE [{database_name}];"
+                        " END"
+                    )
                 )
-            )
-        root_engine.dispose()
+        finally:
+            root_engine.dispose()
     except sqlalchemy.exc.SQLAlchemyError as e:
         warn_drop_failed(database_name, e)
 
@@ -111,25 +114,27 @@ _TABLE_ALREADY_EXISTS = 2714
 
 def _create_clean_database(config):
     root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
-    with root_engine.connect() as conn:
-        try:
-            conn.execute(
-                text(
-                    "IF OBJECT_ID(N'pytest_mock_resource_db') IS NULL"
-                    " CREATE TABLE pytest_mock_resource_db (id INT IDENTITY PRIMARY KEY)"
+    try:
+        with root_engine.connect() as conn:
+            try:
+                conn.execute(
+                    text(
+                        "IF OBJECT_ID(N'pytest_mock_resource_db') IS NULL"
+                        " CREATE TABLE pytest_mock_resource_db (id INT IDENTITY PRIMARY KEY)"
+                    )
                 )
+            except sqlalchemy.exc.OperationalError as e:
+                # Another process can create the table between the check and the CREATE TABLE.
+                if e.orig.args[0] != _TABLE_ALREADY_EXISTS:
+                    raise
+
+            result = conn.execute(
+                text("INSERT INTO pytest_mock_resource_db OUTPUT inserted.id DEFAULT VALUES")
             )
-        except sqlalchemy.exc.OperationalError as e:
-            # Another process can create the table between the check and the CREATE TABLE.
-            if e.orig.args[0] != _TABLE_ALREADY_EXISTS:
-                raise
+            database_name = f"pytest_mock_resource_db_{result.scalar()}"
 
-        result = conn.execute(
-            text("INSERT INTO pytest_mock_resource_db OUTPUT inserted.id DEFAULT VALUES")
-        )
-        database_name = f"pytest_mock_resource_db_{result.scalar()}"
-
-        conn.execute(text(f"CREATE DATABASE [{database_name}]"))
-    root_engine.dispose()
+            conn.execute(text(f"CREATE DATABASE [{database_name}]"))
+    finally:
+        root_engine.dispose()
 
     return database_name
