@@ -1,15 +1,14 @@
 from unittest import mock
 
 from sqlalchemy import Column, create_engine, Integer, text
-from sqlalchemy.engine import URL
 
 from pytest_mock_resources import create_mssql_fixture, MssqlConfig
-from pytest_mock_resources.compat.sqlalchemy import declarative_base
+from pytest_mock_resources.compat.sqlalchemy import declarative_base, URL
 
 
 def test_mssql_container_accepts_queries_on_its_root_database(pmr_mssql_container):
     config = pmr_mssql_container
-    url = URL.create(
+    url = URL(
         "mssql+pymssql",
         username=config.username,
         password=config.password,
@@ -88,11 +87,9 @@ mssql_with_some_tables = create_mssql_fixture(TwoTableBase, tables=["kept"])
 
 def test_mssql_fixture_with_tables_creates_only_those_tables(mssql_with_some_tables):
     with mssql_with_some_tables.connect() as conn:
-        table_names = (
-            conn.execute(text("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES")).scalars().all()
-        )
+        rows = conn.execute(text("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES")).fetchall()
 
-    assert ["kept"] == table_names
+    assert ["kept"] == [row[0] for row in rows]
 
 
 # Any engine keyword argument would do; execution_options can be read back from the engine.

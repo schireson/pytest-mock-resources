@@ -106,7 +106,7 @@ def assert_databases_dropped(pmr_mssql_container, pmr_mssql_config):
 def list_databases(config):
     engine = get_sqlalchemy_engine(config, config.root_database)
     with engine.connect() as conn:
-        names = conn.execute(text("SELECT name FROM sys.databases")).scalars().all()
+        names = [row[0] for row in conn.execute(text("SELECT name FROM sys.databases"))]
     engine.dispose()
     return names
 
