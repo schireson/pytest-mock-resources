@@ -27,7 +27,12 @@ def pmr_mssql_container(pytestconfig, pmr_mssql_config):
 
 
 def create_mssql_fixture(
-    *ordered_actions, tables=None, session=None, engine_kwargs=None, cleanup_databases=None
+    *ordered_actions,
+    scope="function",
+    tables=None,
+    session=None,
+    engine_kwargs=None,
+    cleanup_databases=None,
 ):
     """Produce a SQL Server fixture.
 
@@ -36,6 +41,7 @@ def create_mssql_fixture(
 
     Arguments:
         ordered_actions: Any number of ordered actions to be run on test setup.
+        scope: Passthrough pytest's fixture scope.
         tables: Subsets the tables created by `ordered_actions`. This is generally
             most useful when a model-base was specified in `ordered_actions`.
         session: Whether to return a session instead of an engine directly. This can
@@ -53,7 +59,7 @@ def create_mssql_fixture(
         "session": session,
     }
 
-    @pytest.fixture
+    @pytest.fixture(scope=scope)
     def _(pytestconfig, pmr_mssql_container, pmr_mssql_config):
         fixture = _sync_fixture(
             pmr_mssql_config,

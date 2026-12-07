@@ -105,3 +105,28 @@ def test_mssql_fixture_creates_its_engine_with_engine_kwargs(mssql_with_engine_k
     options = mssql_with_engine_kwargs.get_execution_options()
 
     assert options["arbitrary_option"] == "arbitrary value"
+
+
+def test_module_scoped_mssql_fixture_gives_each_test_in_the_module_the_same_database(
+    pytester, pmr_mssql_container
+):
+    pytester.makepyfile(
+        """
+        from pytest_mock_resources import create_mssql_fixture
+
+        mssql = create_mssql_fixture(scope="module")
+        database_names = []
+
+
+        def test_first(mssql):
+            database_names.append(mssql.url.database)
+
+
+        def test_second(mssql):
+            assert database_names == [mssql.url.database]
+        """
+    )
+
+    result = pytester.runpytest_subprocess()
+
+    result.assert_outcomes(passed=2)
