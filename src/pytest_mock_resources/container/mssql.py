@@ -12,7 +12,7 @@ class MssqlConfig(DockerContainerConfig):
 
     Args:
         image (str): The docker image:tag specifier to use for SQL Server containers.
-            Defaults to :code:`"mcr.microsoft.com/mssql/server:2022-latest"`.
+            Defaults to :code:`"mcr.microsoft.com/mssql/server:2025-latest"`.
         host (str): The hostname under which a mounted port will be available.
             Defaults to :code:`"localhost"`.
         port (int): The port to bind the container to.
@@ -43,7 +43,7 @@ class MssqlConfig(DockerContainerConfig):
         "container_args",
     }
     _fields_defaults: ClassVar[dict] = {
-        "image": "mcr.microsoft.com/mssql/server:2022-latest",
+        "image": "mcr.microsoft.com/mssql/server:2025-latest",
         "port": 1533,
         "ci_port": 1433,
         "username": "sa",

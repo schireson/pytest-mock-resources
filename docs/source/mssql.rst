@@ -22,7 +22,7 @@ supported.
 The container
 -------------
 
-The default image is :code:`mcr.microsoft.com/mssql/server:2022-latest`, which is published for
+The default image is :code:`mcr.microsoft.com/mssql/server:2025-latest`, which is published for
 x86_64 only and needs about 2GB of memory. Select a different image with :code:`PMR_MSSQL_IMAGE`
 or the :code:`pmr_mssql_config` fixture:
 

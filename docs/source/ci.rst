@@ -84,7 +84,7 @@ Specifically for SQL Server, the :code:`- image: <SERVICE IMAGE>` portion should
 
 .. code-block:: yaml
 
-    - image: mcr.microsoft.com/mssql/server:2022-latest  # or whatever image/tag you'd like
+    - image: mcr.microsoft.com/mssql/server:2025-latest  # or whatever image/tag you'd like
       environment:
         ACCEPT_EULA: "Y"
         MSSQL_SA_PASSWORD: Pmr-Passw0rd  # must match MssqlConfig's password
