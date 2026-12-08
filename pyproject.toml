@@ -1,6 +1,6 @@
 [project]
 name = "pytest-mock-resources"
-version = "2.15.0"
+version = "2.16.0"
 description = "A pytest plugin for easily instantiating reproducible mock resources."
 authors = [
     { name = "Omar Khan", email = "oakhan3@gmail.com" },
@@ -60,14 +60,7 @@ dev = [
     "types-requests",
     "types-six>=1.16.0,<2",
 ]
-docs = [
-    "sphinx",
-    "furo",
-    "sphinx-autodoc-typehints",
-    "sphinx-autobuild",
-    "myst-parser",
-    "sphinx-pyproject",
-]
+docs = ["sphinx", "furo", "sphinx-autodoc-typehints", "sphinx-autobuild", "myst-parser", "sphinx-pyproject"]
 
 [build-system]
 requires = ["uv_build>=0.9.25"]
@@ -130,6 +123,8 @@ filterwarnings = [
     "ignore:Module globals.*:DeprecationWarning",
     # Old pytest-asyncio versions (tested in CI as our minimum) use marker-style hookimpls.
     "ignore:The hookimpl .* uses old-style configuration options:pytest.PytestDeprecationWarning",
+    # Old SQLAlchemy versions (tested in CI as our minimum) predate SQL Server 2025 (major version 17).
+    "ignore:Unrecognized server version info:sqlalchemy.exc.SAWarning",
 ]
 
 [tool.coverage.run]

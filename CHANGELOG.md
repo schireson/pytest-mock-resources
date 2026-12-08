@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.16
+
+### 2.16.0
+* feat: Add fixture to support MSSQL.
+
+## 2.15
+
+### 2.15.0
+- fix: Remove asyncio compat shim.
+- feat: Drop template databases when the container fixture ends so a reused Postgres container returns to its prior size.
+- feat: Bump version to 2.15.0 to release template database cleanup.
+
+## 2.14
+
+### 2.14.0
+- feat: Drop per-test Postgres databases by default with a cleanup_databases opt-out.
+- feat: Bump version to 2.14.0 to release default database cleanup.
+
 ## 2.13
 
 ### 2.13.1
