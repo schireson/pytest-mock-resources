@@ -74,8 +74,15 @@ class DockerContainerConfig:
         cls_name = self.__class__.__name__
         return "{cls_name}({attrs})".format(
             cls_name=cls_name,
-            attrs=", ".join(f"{attr}={getattr(self, attr)!r}" for attr in self._fields),
+            attrs=", ".join(f"{attr}={self._repr_value(attr)}" for attr in self._fields),
         )
+
+    def _repr_value(self, attr):
+        value = getattr(self, attr)
+        if attr == "password" and value is not None:
+            # This ends up in `ContainerCheckFailed` messages, and thus in logs.
+            return "'***'"
+        return repr(value)
 
     def has(self, attr):
         attr_name = f"_{attr}"

@@ -1,4 +1,4 @@
-import sys
+from importlib.metadata import Distribution
 from typing import ClassVar, Iterable, Optional
 
 import sqlalchemy
@@ -7,11 +7,6 @@ import sqlalchemy.exc
 from pytest_mock_resources.compat.sqlalchemy import URL
 from pytest_mock_resources.config import DockerContainerConfig, fallback
 from pytest_mock_resources.container.base import ContainerCheckFailed
-
-if sys.version_info < (3, 8):
-    from importlib_metadata import Distribution
-else:
-    from importlib.metadata import Distribution
 
 
 class PostgresConfig(DockerContainerConfig):

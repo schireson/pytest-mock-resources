@@ -3,7 +3,7 @@ import sqlalchemy.exc
 from sqlalchemy import text
 
 from pytest_mock_resources import create_postgres_fixture, create_redshift_fixture
-from tests import skip_if_sqlalchemy2
+from tests import skip_if_not_sqlalchemy2, skip_if_sqlalchemy2
 from tests.fixture.redshift.utils import (
     copy_fn_to_test_create_engine_patch,
     copy_fn_to_test_psycopg2_connect_patch,
@@ -104,6 +104,7 @@ def test_event_listener_registration_text(redshift_session):
     assert result == 1
 
 
+@skip_if_not_sqlalchemy2
 @pytest.mark.asyncio
 async def test_event_listener_registration_async_engine(async_redshift_engine):
     async with async_redshift_engine.connect() as conn:
@@ -112,6 +113,7 @@ async def test_event_listener_registration_async_engine(async_redshift_engine):
     assert value == 1
 
 
+@skip_if_not_sqlalchemy2
 @pytest.mark.asyncio
 async def test_event_listener_registration_async_session(async_redshift_session):
     result = await async_redshift_session.execute(text("select 1"))

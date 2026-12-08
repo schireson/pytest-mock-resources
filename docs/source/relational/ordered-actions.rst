@@ -135,6 +135,7 @@ If you are using SQLAlchemy to define your schema, you have the capability to us
 class to conveniently pre-populate your db fixture with data.
 
 .. code-block:: python
+
    from package.models import Base, User
    from pytest_mock_resources import create_redshift_fixture, Rows
 

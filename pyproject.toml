@@ -12,12 +12,11 @@ license = { text = "MIT" }
 keywords = ["pytest", "sqlalchemy", "docker", "fixture", "mock"]
 classifiers = ["Framework :: Pytest"]
 readme = "README.md"
-requires-python = ">=3.8,<4"
+requires-python = ">=3.10,<4"
 dependencies = [
     "pytest>=1.0",
     "sqlalchemy>1.0,!=1.4.0,!=1.4.1,!=1.4.2,!=1.4.3,!=1.4.4,!=1.4.5,!=1.4.6,!=1.4.7,!=1.4.8,!=1.4.9,!=1.4.10,!=1.4.11,!=1.4.12,!=1.4.13,!=1.4.14,!=1.4.15,!=1.4.16,!=1.4.17,!=1.4.18,!=1.4.19,!=1.4.20,!=1.4.21,!=1.4.22,!=1.4.23",
     "typing_extensions",
-    "importlib-metadata; python_version < '3.8'",
 ]
 
 [project.optional-dependencies]
@@ -61,11 +60,10 @@ dev = [
     "types-six>=1.16.0,<2",
 ]
 docs = [
-    "sphinx==3.3.0",
+    "sphinx",
     "sphinx-rtd-theme",
     "sphinx-autodoc-typehints",
     "sphinx-autobuild",
-    "docutils<0.18",
     "myst-parser",
     "sphinx-pyproject",
 ]
@@ -129,6 +127,8 @@ filterwarnings = [
     "ignore:datetime.datetime.utcnow.*:DeprecationWarning",
     "ignore:'asyncio\\..*' is deprecated.*:DeprecationWarning",
     "ignore:Module globals.*:DeprecationWarning",
+    # Old pytest-asyncio versions (tested in CI as our minimum) use marker-style hookimpls.
+    "ignore:The hookimpl .* uses old-style configuration options:pytest.PytestDeprecationWarning",
 ]
 
 [tool.coverage.run]

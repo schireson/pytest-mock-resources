@@ -10,6 +10,7 @@ from pytest_mock_resources import (
     create_redshift_fixture,
     create_sqlite_fixture,
 )
+from tests import skip_if_not_sqlalchemy2
 
 mongo = create_mongo_fixture()
 moto = create_moto_fixture()
@@ -58,11 +59,13 @@ def test_postgres_session_pmr_credentials(pg_session):
     verify_relational(pg_session, credentials, session=True)
 
 
+@skip_if_not_sqlalchemy2
 @pytest.mark.asyncio
 async def test_postgres_async_pmr_credentials(pg_async):
     assert pg_async.sync_engine.pmr_credentials
 
 
+@skip_if_not_sqlalchemy2
 @pytest.mark.asyncio
 async def test_postgres_async_session_pmr_credentials(pg_async_session):
     assert (await pg_async_session.connection()).sync_engine.pmr_credentials
@@ -82,11 +85,13 @@ def test_redshift_session_pmr_credentials(redshift_session):
     verify_relational(redshift_session, credentials, session=True)
 
 
+@skip_if_not_sqlalchemy2
 @pytest.mark.asyncio
 async def test_redshift_async_pmr_credentials(redshift_async):
     assert redshift_async.sync_engine.pmr_credentials
 
 
+@skip_if_not_sqlalchemy2
 @pytest.mark.asyncio
 async def test_redshift_async_session_pmr_credentials(redshift_async_session):
     assert (await redshift_async_session.connection()).sync_engine.pmr_credentials

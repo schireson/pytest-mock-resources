@@ -8,6 +8,7 @@ from pytest_mock_resources import (
     create_redshift_fixture,
     create_sqlite_fixture,
 )
+from pytest_mock_resources.compat.sqlalchemy import DeclarativeMeta
 from pytest_mock_resources.sqlalchemy import EngineManager
 from tests import skip_if_not_sqlalchemy2
 
@@ -120,9 +121,10 @@ def test_bad_actions(postgres):
     with pytest.raises(ValueError) as e:
         EngineManager.create(dynamic_actions=["random_string"], fixture="postgres")
 
+    declarative_meta = f"{DeclarativeMeta.__module__}.{DeclarativeMeta.__name__}"
     assert (
         "`random_string` invalid: create_postgres_fixture function accepts "
-        "`sqlalchemy.orm.decl_api.DeclarativeMeta`, `collections.abc.Callable`, "
+        f"`{declarative_meta}`, `collections.abc.Callable`, "
         "`sqlalchemy.sql.schema.MetaData`, or `AbstractAction` subclasses as inputs."
         in str(e.value)
     )
