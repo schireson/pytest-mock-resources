@@ -74,6 +74,29 @@ class Test_FooConfig:
             )
 
 
+class PasswordConfig(DockerContainerConfig):
+    name = "password"
+    _fields = ("image", "password")
+    _fields_defaults = {"image": "test"}
+
+    @fallback
+    def password(self):
+        raise NotImplementedError()
+
+
+class Test_PasswordConfig:
+    def test_repr_masks_password(self):
+        result = repr(PasswordConfig(password="hunter2"))
+        assert result == "PasswordConfig(image='test', password='***')"
+
+    def test_repr_masks_password_from_env(self):
+        with mock.patch("os.environ", {"PMR_PASSWORD_PASSWORD": "hunter2"}):
+            assert "hunter2" not in repr(PasswordConfig())
+
+    def test_repr_leaves_unset_password(self):
+        assert repr(PasswordConfig()) == "PasswordConfig(image='test', password=None)"
+
+
 class BarConfig(DockerContainerConfig):
     # dedicated subclass that includes container_args so we can exercise
     # the new behavior without polluting FooConfig's repr test.

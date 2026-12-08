@@ -1,11 +1,6 @@
 import importlib
-import sys
+import importlib.metadata as importlib_metadata
 from typing import Iterable
-
-if sys.version_info < (3, 8):
-    import importlib_metadata
-else:
-    import importlib.metadata as importlib_metadata
 
 
 def find_entrypoints() -> Iterable[str]:

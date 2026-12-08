@@ -13,6 +13,10 @@ if version.startswith("1.4") or version.startswith("2."):
     URL = sqlalchemy.engine.url.URL.create
 
     select = sqlalchemy.select
+
+    def render_url(url) -> str:
+        return url.render_as_string(hide_password=False)
+
 else:
     from sqlalchemy.ext.declarative import declarative_base, DeclarativeMeta
 
@@ -22,6 +26,9 @@ else:
         return sqlalchemy.select(list(args), **kwargs)
 
     select = _select
+
+    def render_url(url) -> str:
+        return url.__to_string__(hide_password=False)
 
 
 def extract_model_base_metadata(base) -> Optional[sqlalchemy.MetaData]:
@@ -36,6 +43,7 @@ __all__ = [
     "declarative_base",
     "DeclarativeMeta",
     "URL",
+    "render_url",
     "select",
     "version",
 ]

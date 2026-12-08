@@ -67,7 +67,7 @@ async def list_databases_async(config):
 def list_databases(config):
     engine = get_sqlalchemy_engine(config, config.root_database, autocommit=True)
     with engine.connect() as conn:
-        rows = conn.execute(text("select datname from pg_database")).all()
+        rows = conn.execute(text("select datname from pg_database")).fetchall()
 
     engine.dispose()
 

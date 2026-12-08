@@ -13,18 +13,21 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # Keep `uv run` from re-syncing to uv.lock, which would undo the matrix version installs.
+      UV_NO_SYNC: "1"
     strategy:
       fail-fast: false
       matrix:
         include:
           # Python version sweep (other variations at their highest version)
-          - python-version: "3.9"
+          - python-version: "3.10"
             pytest-asyncio-version: "0.19.0"
             sqlalchemy-version: "2.0.0"
           - python-version: "3.12"
             pytest-asyncio-version: "0.19.0"
             sqlalchemy-version: "2.0.0"
-          - python-version: "3.15-dev"
+          - python-version: "3.15"
             pytest-asyncio-version: "0.19.0"
             sqlalchemy-version: "2.0.0"
           # Dep variant sweep (pin to the python version we generally test at)
@@ -40,19 +43,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v3
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
 
+      # uv-managed Python builds don't depend on the runner image, unlike actions/setup-python.
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
+          python-version: ${{ matrix.python-version }}
           enable-caching: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Install base dependencies
-        run: uv sync
+      - name: Install dependencies
+        run: uv sync --extra postgres --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra moto
 
       - name: Install specific sqlalchemy version
         run: uv pip install 'sqlalchemy~=${{ matrix.sqlalchemy-version }}'
@@ -64,9 +65,6 @@ jobs:
         run: uv run make lint
 
       - run: uv run make test-base
-
-      - name: Install dependencies
-        run: uv sync --extra postgres --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra moto
 
       - run: uv run make test
 
@@ -87,25 +85,23 @@ jobs:
   # Tests that postgres async fixture functions without psycopg2 installed.
   test-asyncpg:
     runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"
     strategy:
       fail-fast: false
       matrix:
         # Test our minimum version bound, the highest version available,
         # and something in the middle (i.e. what gets run locally).
-        python-version: ["3.9"]
+        python-version: ["3.10"]
         sqlalchemy-version: ["1.4.0"]
 
     steps:
       - uses: actions/checkout@v3
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python-version }}
-          architecture: x64
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
+          python-version: ${{ matrix.python-version }}
           enable-caching: true
           cache-dependency-glob: "uv.lock"
 
@@ -131,10 +127,26 @@ jobs:
           uv pip install tomli coveralls
           uv run coveralls --service=github
 
+  # Read the Docs failures don't show up on PRs, so build the docs here too.
+  test-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-caching: true
+          cache-dependency-glob: "uv.lock"
+
+      - run: make build-docs
+
   finish:
     needs:
       - test
       - test-asyncpg
+      - test-docs
     runs-on: ubuntu-latest
     steps:
       - name: Coveralls Finished

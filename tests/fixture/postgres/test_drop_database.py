@@ -228,7 +228,7 @@ def run_root_query(config, statement, params=None):
     engine = get_sqlalchemy_engine(config, config.root_database, autocommit=True)
     with engine.connect() as conn:
         result = conn.execute(text(statement), params or {})
-        rows = result.all() if result.returns_rows else []
+        rows = result.fetchall() if result.returns_rows else []
 
     engine.dispose()
 
