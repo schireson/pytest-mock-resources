@@ -61,7 +61,7 @@ dev = [
 ]
 docs = [
     "sphinx",
-    "sphinx-rtd-theme",
+    "furo",
     "sphinx-autodoc-typehints",
     "sphinx-autobuild",
     "myst-parser",

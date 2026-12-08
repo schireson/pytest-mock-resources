@@ -31,11 +31,12 @@ templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 
-html_theme = "sphinx_rtd_theme"
-html_static_path = ["_static"]
-html_sidebars = {"**": ["globaltoc.html", "relations.html", "sourcelink.html", "searchbox.html"]}
+html_theme = "furo"
 
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+
+# The README is included under an existing top-level heading, so it legitimately starts at H2.
+suppress_warnings = ["myst.header"]
 
 autoclass_content = "both"
 master_doc = "index"
