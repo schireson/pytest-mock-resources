@@ -1724,26 +1724,31 @@ mssql = [
     { name = "filelock" },
     { name = "pymssql" },
     { name = "python-on-whales" },
+    { name = "sqlalchemy" },
 ]
 mysql = [
     { name = "filelock" },
     { name = "pymysql" },
     { name = "python-on-whales" },
+    { name = "sqlalchemy" },
 ]
 postgres = [
     { name = "filelock" },
     { name = "psycopg2" },
     { name = "python-on-whales" },
+    { name = "sqlalchemy" },
 ]
 postgres-async = [
     { name = "asyncpg" },
     { name = "filelock" },
     { name = "python-on-whales" },
+    { name = "sqlalchemy" },
 ]
 postgres-binary = [
     { name = "filelock" },
     { name = "psycopg2-binary" },
     { name = "python-on-whales" },
+    { name = "sqlalchemy" },
 ]
 redis = [
     { name = "filelock" },
@@ -1755,7 +1760,11 @@ redshift = [
     { name = "filelock" },
     { name = "moto" },
     { name = "python-on-whales" },
+    { name = "sqlalchemy" },
     { name = "sqlparse" },
+]
+sqlalchemy = [
+    { name = "sqlalchemy" },
 ]
 
 [package.dev-dependencies]
@@ -1816,6 +1825,12 @@ requires-dist = [
     { name = "pymssql", marker = "extra == 'mssql'", specifier = ">=2.2" },
     { name = "pymysql", marker = "extra == 'mysql'", specifier = ">=1.0" },
     { name = "pytest", specifier = ">=1.0" },
+    { name = "pytest-mock-resources", extras = ["sqlalchemy"], marker = "extra == 'mssql'" },
+    { name = "pytest-mock-resources", extras = ["sqlalchemy"], marker = "extra == 'mysql'" },
+    { name = "pytest-mock-resources", extras = ["sqlalchemy"], marker = "extra == 'postgres'" },
+    { name = "pytest-mock-resources", extras = ["sqlalchemy"], marker = "extra == 'postgres-async'" },
+    { name = "pytest-mock-resources", extras = ["sqlalchemy"], marker = "extra == 'postgres-binary'" },
+    { name = "pytest-mock-resources", extras = ["sqlalchemy"], marker = "extra == 'redshift'" },
     { name = "python-on-whales", marker = "extra == 'docker'", specifier = ">=0.22.0" },
     { name = "python-on-whales", marker = "extra == 'mongo'", specifier = ">=0.22.0" },
     { name = "python-on-whales", marker = "extra == 'moto'", specifier = ">=0.22.0" },
@@ -1828,10 +1843,11 @@ requires-dist = [
     { name = "python-on-whales", marker = "extra == 'redshift'", specifier = ">=0.22.0" },
     { name = "redis", marker = "extra == 'redis'" },
     { name = "sqlalchemy", specifier = ">1.0,!=1.4.0,!=1.4.1,!=1.4.2,!=1.4.3,!=1.4.4,!=1.4.5,!=1.4.6,!=1.4.7,!=1.4.8,!=1.4.9,!=1.4.10,!=1.4.11,!=1.4.12,!=1.4.13,!=1.4.14,!=1.4.15,!=1.4.16,!=1.4.17,!=1.4.18,!=1.4.19,!=1.4.20,!=1.4.21,!=1.4.22,!=1.4.23" },
+    { name = "sqlalchemy", marker = "extra == 'sqlalchemy'", specifier = ">1.0,!=1.4.0,!=1.4.1,!=1.4.2,!=1.4.3,!=1.4.4,!=1.4.5,!=1.4.6,!=1.4.7,!=1.4.8,!=1.4.9,!=1.4.10,!=1.4.11,!=1.4.12,!=1.4.13,!=1.4.14,!=1.4.15,!=1.4.16,!=1.4.17,!=1.4.18,!=1.4.19,!=1.4.20,!=1.4.21,!=1.4.22,!=1.4.23" },
     { name = "sqlparse", marker = "extra == 'redshift'" },
     { name = "typing-extensions" },
 ]
-provides-extras = ["docker", "postgres", "postgres-binary", "postgres-async", "redshift", "mongo", "moto", "redis", "mysql", "mssql"]
+provides-extras = ["sqlalchemy", "docker", "postgres", "postgres-binary", "postgres-async", "redshift", "mongo", "moto", "redis", "mysql", "mssql"]
 
 [package.metadata.requires-dev]
 dev = [

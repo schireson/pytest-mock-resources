@@ -7,7 +7,7 @@ from typing import BinaryIO, ClassVar, Iterable, TextIO, TYPE_CHECKING, Union
 from pytest_mock_resources.action import AbstractAction, validate_actions
 
 if TYPE_CHECKING:
-    from pytest_mock_resources.fixture.moto.base import Session
+    from pytest_mock_resources.fixture.moto.types import Session
 
 
 ObjectContent = Union[bytes, str, BinaryIO, TextIO]

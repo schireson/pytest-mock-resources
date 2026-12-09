@@ -1,9 +1,11 @@
 from sqlalchemy import Column, event, Integer
 
 from pytest_mock_resources import create_postgres_fixture, PostgresConfig
-from pytest_mock_resources.compat.sqlalchemy import declarative_base
-from pytest_mock_resources.container.postgres import get_sqlalchemy_engine
-from pytest_mock_resources.fixture.postgresql import _produce_clean_database
+from pytest_mock_resources.fixture.postgres.fixture import (
+    _produce_clean_database,
+    get_sqlalchemy_engine,
+)
+from pytest_mock_resources.sqlalchemy.compat import declarative_base
 
 Base = declarative_base()
 

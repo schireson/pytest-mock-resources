@@ -6,10 +6,14 @@ Fixture Functions
 
 .. automodule:: pytest_mock_resources
     :noindex:
-    :members: create_mongo_fixture, create_mssql_fixture, create_mysql_fixture, create_postgres_fixture, create_redis_fixture, create_redshift_fixture, create_sqlite_fixture, Rows, Statements, StaticStatements
+    :members: create_mongo_fixture, create_mssql_fixture, create_mysql_fixture, create_postgres_fixture, create_redis_fixture, create_redshift_fixture, create_sqlite_fixture
 
 
-.. automodule:: pytest_mock_resources.credentials
+.. automodule:: pytest_mock_resources.sqlalchemy
+    :noindex:
+    :members: Rows, Statements, StaticStatements
+
+.. automodule:: pytest_mock_resources.sqlalchemy.creds
     :members: Credentials
 
 Fixture Config

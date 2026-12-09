@@ -4,7 +4,7 @@ from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import relationship
 
 from pytest_mock_resources import create_postgres_fixture, Rows, Statements
-from pytest_mock_resources.compat.sqlalchemy import declarative_base
+from pytest_mock_resources.sqlalchemy.compat import declarative_base
 from tests import skip_if_not_sqlalchemy2
 
 Base = declarative_base()

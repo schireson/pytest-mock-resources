@@ -15,9 +15,9 @@ def drop_templates(config):
     if not templates:
         return
 
-    # NOTE: Imported here because `container.base` calls this and `fixture.postgresql` imports
-    #       `container.base`.
-    from pytest_mock_resources.fixture.postgresql import _drop_database, _drop_database_async
+    # NOTE: Imported here because `container` calls this and `fixture.postgres.fixture` imports
+    #       `container`.
+    from pytest_mock_resources.fixture.postgres.fixture import _drop_database, _drop_database_async
 
     for template in templates:
         if not template.async_:

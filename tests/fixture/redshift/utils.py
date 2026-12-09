@@ -1,10 +1,14 @@
 import random
 
+import boto3
+import moto
+import pytest
 from sqlalchemy import create_engine, text
 
-from pytest_mock_resources.compat import boto3, moto, psycopg2
-from pytest_mock_resources.patch.redshift.mock_s3_copy import read_data_csv
-from pytest_mock_resources.patch.redshift.mock_s3_unload import get_data_csv
+from pytest_mock_resources.fixture.redshift.patch.mock_s3_copy import read_data_csv
+from pytest_mock_resources.fixture.redshift.patch.mock_s3_unload import get_data_csv
+
+psycopg2 = pytest.importorskip("psycopg2")
 
 original_data = [
     (3342, 32434.0, "a", "gfhsdgaf"),

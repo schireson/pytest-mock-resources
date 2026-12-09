@@ -2,14 +2,14 @@ import pytest
 from sqlalchemy import create_engine, text
 
 from pytest_mock_resources import (
-    compat,
     create_mysql_fixture,
     create_postgres_fixture,
     create_redshift_fixture,
     create_sqlite_fixture,
 )
-from pytest_mock_resources.compat.sqlalchemy import DeclarativeMeta
+from pytest_mock_resources.sqlalchemy import compat as sa_compat
 from pytest_mock_resources.sqlalchemy import EngineManager
+from pytest_mock_resources.sqlalchemy.compat import DeclarativeMeta
 from tests import skip_if_not_sqlalchemy2
 
 sqlite = create_sqlite_fixture()
@@ -110,7 +110,7 @@ def test_create_custom_connection_from_dict(postgres_3):
 
 
 def test_create_custom_connection_url(postgres_3):
-    url = compat.sqlalchemy.URL(**postgres_3.pmr_credentials.as_sqlalchemy_url_kwargs())
+    url = sa_compat.URL(**postgres_3.pmr_credentials.as_sqlalchemy_url_kwargs())
     engine = create_engine(url, isolation_level="AUTOCOMMIT")
     with engine.connect() as conn:
         conn.execute(text("select 1"))

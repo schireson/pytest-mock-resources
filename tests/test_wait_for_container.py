@@ -28,7 +28,7 @@ if not _docker_exception_is_importable():
     )
 
 from pytest_mock_resources.config import DockerContainerConfig, fallback  # noqa: E402
-from pytest_mock_resources.container.base import (  # noqa: E402
+from pytest_mock_resources.container import (  # noqa: E402
     ContainerCheckFailed,
     wait_for_container,
 )

@@ -4,10 +4,13 @@ import pytest
 from sqlalchemy import text
 
 from pytest_mock_resources import create_mssql_fixture
-from pytest_mock_resources.container.mssql import get_sqlalchemy_engine
-from pytest_mock_resources.fixture import mssql as mssql_fixture
 from pytest_mock_resources.fixture.base import DatabaseDropWarning
-from pytest_mock_resources.fixture.mssql import _create_clean_database, _sync_fixture
+from pytest_mock_resources.fixture.mssql import fixture as mssql_fixture
+from pytest_mock_resources.fixture.mssql.fixture import (
+    _create_clean_database,
+    _sync_fixture,
+    get_sqlalchemy_engine,
+)
 
 mssql_default = create_mssql_fixture()
 mssql_disabled = create_mssql_fixture(cleanup_databases=False)

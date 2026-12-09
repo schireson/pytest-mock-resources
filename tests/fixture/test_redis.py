@@ -1,5 +1,6 @@
+import redis
+
 from pytest_mock_resources import create_redis_fixture
-from pytest_mock_resources.compat import redis
 
 redis_client = create_redis_fixture()
 redis_client_decode = create_redis_fixture(decode_responses=True)

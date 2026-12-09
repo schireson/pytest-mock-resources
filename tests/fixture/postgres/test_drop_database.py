@@ -4,12 +4,11 @@ import pytest
 from sqlalchemy import text
 
 from pytest_mock_resources import create_postgres_fixture
-from pytest_mock_resources.container.postgres import get_sqlalchemy_engine
-from pytest_mock_resources.fixture.base import asyncio_fixture
-from pytest_mock_resources.fixture.postgresql import (
+from pytest_mock_resources.fixture.base import asyncio_fixture, DatabaseDropWarning
+from pytest_mock_resources.fixture.postgres.fixture import (
     _async_fixture,
     _sync_fixture,
-    DatabaseDropWarning,
+    get_sqlalchemy_engine,
 )
 from tests import skip_if_not_sqlalchemy2
 
