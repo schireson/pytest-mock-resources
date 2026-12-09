@@ -77,6 +77,20 @@ Specifically for mongo, the :code:`- image: <SERVICE IMAGE>` portion should look
 
 You will receive a `ContainerCheckFailed: Unable to connect to [...] Mongo test container` error in CI if the above is not added to you job config.
 
+SQL Server Container
+~~~~~~~~~~~~~~~~~~~~
+
+Specifically for SQL Server, the :code:`- image: <SERVICE IMAGE>` portion should look like
+
+.. code-block:: yaml
+
+    - image: mcr.microsoft.com/mssql/server:2025-latest  # or whatever image/tag you'd like
+      environment:
+        ACCEPT_EULA: "Y"
+        MSSQL_SA_PASSWORD: Pmr-Passw0rd  # must match MssqlConfig's password
+
+You will receive a `ContainerCheckFailed: Unable to connect to [...] SQL Server test container` error in CI if the above is not added to you job config.
+
 
 GitLab
 ------

@@ -53,7 +53,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       - name: Install dependencies
-        run: uv sync --extra postgres --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra moto
+        run: uv sync --extra postgres --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra mssql --extra moto
 
       - name: Install specific sqlalchemy version
         run: uv pip install 'sqlalchemy~=${{ matrix.sqlalchemy-version }}'

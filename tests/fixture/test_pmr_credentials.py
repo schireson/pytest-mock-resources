@@ -4,6 +4,7 @@ from sqlalchemy import create_engine, text
 from pytest_mock_resources import (
     create_mongo_fixture,
     create_moto_fixture,
+    create_mssql_fixture,
     create_mysql_fixture,
     create_postgres_fixture,
     create_redis_fixture,
@@ -16,6 +17,8 @@ mongo = create_mongo_fixture()
 moto = create_moto_fixture()
 mysql = create_mysql_fixture()
 mysql_session = create_mysql_fixture(session=True)
+mssql = create_mssql_fixture()
+mssql_session = create_mssql_fixture(session=True)
 pg = create_postgres_fixture()
 pg_session = create_postgres_fixture(session=True)
 pg_async = create_postgres_fixture(async_=True)
@@ -47,6 +50,16 @@ def test_mysql_pmr_credentials(mysql):
 def test_mysql_session_pmr_credentials(mysql_session):
     credentials = mysql_session.pmr_credentials
     verify_relational(mysql_session, credentials, session=True)
+
+
+def test_mssql_pmr_credentials(mssql):
+    credentials = mssql.pmr_credentials
+    verify_relational(mssql, credentials)
+
+
+def test_mssql_session_pmr_credentials(mssql_session):
+    credentials = mssql_session.pmr_credentials
+    verify_relational(mssql_session, credentials, session=True)
 
 
 def test_postgres_pmr_credentials(pg):
@@ -109,17 +122,13 @@ def verify_relational(connection, credentials, session=False):
     """Verify connection to the same database as the one given to the test function, using credentials."""
     assert credentials
 
-    queries = [
-        text("create table foo (id integer)"),
-        text("commit"),
-    ]
+    create_table = text("create table foo (id integer)")
     if not session:
         with connection.begin() as conn:
-            for query in queries:
-                conn.execute(query)
+            conn.execute(create_table)
     else:
-        for query in queries:
-            connection.execute(query)
+        connection.execute(create_table)
+        connection.execute(text("commit"))
 
     manual_engine = create_engine(credentials.as_url())
     with manual_engine.connect() as conn:

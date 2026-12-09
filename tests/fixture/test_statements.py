@@ -1,6 +1,7 @@
 from sqlalchemy import text
 
 from pytest_mock_resources import (
+    create_mssql_fixture,
     create_mysql_fixture,
     create_postgres_fixture,
     create_redshift_fixture,
@@ -12,6 +13,13 @@ statements = Statements("CREATE VIEW cool_view as select 3", "CREATE VIEW cool_v
 postgres = create_postgres_fixture(statements)
 sqlite = create_sqlite_fixture(statements)
 mysql = create_mysql_fixture(statements)
+mssql = create_mssql_fixture(
+    # SQL Server requires every column of a view to be named.
+    Statements(
+        "CREATE VIEW cool_view AS SELECT 3 AS value",
+        "CREATE VIEW cool_view_2 AS SELECT 1 AS value",
+    )
+)
 
 
 def test_statements_postgres(postgres):
@@ -46,6 +54,23 @@ def test_statements_mysql(mysql):
         )
 
     result = [row[0] for row in execute]
+    assert ["cool_view", "cool_view_2"] == result
+
+
+def test_statements_mssql(mssql):
+    with mssql.connect() as conn:
+        execute = conn.execute(
+            text(
+                """
+            SELECT TABLE_NAME
+            FROM INFORMATION_SCHEMA.VIEWS
+            WHERE TABLE_NAME in ('cool_view', 'cool_view_2')
+            ORDER BY TABLE_NAME
+            """
+            )
+        )
+        result = [row[0] for row in execute]
+
     assert ["cool_view", "cool_view_2"] == result
 
 

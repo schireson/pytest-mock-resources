@@ -10,6 +10,11 @@ from pytest_mock_resources.fixture.moto import (
     S3Bucket,
     S3Object,
 )
+from pytest_mock_resources.fixture.mssql import (
+    create_mssql_fixture,
+    pmr_mssql_config,
+    pmr_mssql_container,
+)
 from pytest_mock_resources.fixture.mysql import (
     create_mysql_fixture,
     pmr_mysql_config,
@@ -39,6 +44,7 @@ __all__ = [
     "S3Object",
     "create_mongo_fixture",
     "create_moto_fixture",
+    "create_mssql_fixture",
     "create_mysql_fixture",
     "create_postgres_fixture",
     "create_postgres_config_fixture",
@@ -50,6 +56,8 @@ __all__ = [
     "pmr_mongo_container",
     "pmr_moto_config",
     "pmr_moto_container",
+    "pmr_mssql_config",
+    "pmr_mssql_container",
     "pmr_mysql_config",
     "pmr_mysql_container",
     "pmr_postgres_config",

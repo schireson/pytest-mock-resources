@@ -45,6 +45,16 @@ For MySQL:
     PMR_MYSQL_IMAGE=postgres:8.0 pmr mysql
     711f5d5a86896bb4eb76813af4fb6616aee0eff817cdec6ebaf4daa0e9995441
 
+For SQL Server:
+
+.. code-block:: bash
+
+    $ pmr mssql
+    711f5d5a86896bb4eb76813af4fb6616aee0eff817cdec6ebaf4daa0e9995441
+    # or specify the image
+    PMR_MSSQL_IMAGE=mcr.microsoft.com/mssql/server:2019-latest pmr mssql
+    711f5d5a86896bb4eb76813af4fb6616aee0eff817cdec6ebaf4daa0e9995441
+
 You can check on the instance's state via:
 
 .. code-block:: bash

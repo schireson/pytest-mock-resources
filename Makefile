@@ -9,13 +9,13 @@ install-base:
 	uv sync
 
 install:
-	uv sync --extra postgres --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra moto
+	uv sync --extra postgres --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra mssql --extra moto
 
 ## Test
 test-base:
 	SQLALCHEMY_WARN_20=1 coverage run -a -m \
 		pytest src tests -vv \
-		-m 'not postgres and not redshift and not mongo and not redis and not mysql and not moto'
+		-m 'not postgres and not redshift and not mongo and not redis and not mysql and not mssql and not moto'
 
 test-parallel:
 	SQLALCHEMY_WARN_20=1 coverage run -m pytest -n 4 src tests -vv --pmr-multiprocess-safe
