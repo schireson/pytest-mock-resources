@@ -4,7 +4,7 @@ import boto3
 import moto
 from sqlalchemy import Column, Integer, text
 
-from pytest_mock_resources import create_redshift_fixture
+from pytest_mock_resources import redshift_fixture
 from pytest_mock_resources.sqlalchemy.compat import declarative_base
 from tests import skip_if_sqlalchemy2
 from tests.fixture.redshift.utils import (
@@ -17,7 +17,7 @@ from tests.fixture.redshift.utils import (
     setup_table_and_bucket,
 )
 
-redshift = create_redshift_fixture()
+redshift = redshift_fixture()
 
 
 def test_s3_copy_into_redshift(redshift):
@@ -278,7 +278,7 @@ class Example(Base):
     id = Column(Integer, primary_key=True)
 
 
-redshift = create_redshift_fixture(Base)
+redshift = redshift_fixture(Base)
 
 
 def test_redshift_auto_schema_creation(redshift):

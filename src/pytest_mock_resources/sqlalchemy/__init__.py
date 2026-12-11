@@ -2,7 +2,7 @@ import fnmatch
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Set, TypeVar, Union
+from typing import Any, Dict, Iterable, List, Optional, Set, TypeVar, Union
 
 import sqlalchemy
 from sqlalchemy import MetaData, text
@@ -11,8 +11,8 @@ from sqlalchemy.sql.ddl import CreateSchema
 from sqlalchemy.sql.schema import Table
 
 from pytest_mock_resources.action import AbstractAction, validate_actions
+from pytest_mock_resources.creds import Credentials
 from pytest_mock_resources.sqlalchemy import compat as sa_compat
-from pytest_mock_resources.sqlalchemy.creds import Credentials
 
 log = logging.getLogger(__name__)
 
@@ -74,6 +74,18 @@ Action = Union[MetaData, sa_compat.DeclarativeMeta, AbstractAction]
 T = TypeVar("T", StaticAction, Action)
 
 
+def attach_credentials(target, credentials: Optional[Credentials] = None):
+    """Attach the credentials of the database to the object handed to the test.
+
+    This is deprecated, and slated for removal. Credentials can instead be derived from the
+    engine or session with `Credentials.from_connection`.
+    """
+    if credentials is None:
+        credentials = Credentials.from_connection(target)
+
+    target.pmr_credentials = credentials
+
+
 @dataclass
 class EngineManager:
     dynamic_actions: Iterable[Action] = ()
@@ -101,7 +113,7 @@ class EngineManager:
             session=session,
         )
 
-    def manage_sync(self, engine):
+    def manage_sync(self, engine, credentials: Optional[Credentials] = None):
         try:
             if self.session:
                 if isinstance(self.session, sessionmaker):
@@ -120,7 +132,7 @@ class EngineManager:
                     if self.actions_share_transaction is False:
                         engine.dispose()
 
-                    Credentials.assign_from_connection(session)
+                    attach_credentials(session, credentials)
                     yield engine, session
                 finally:
                     session.close()
@@ -132,17 +144,18 @@ class EngineManager:
                 if self.actions_share_transaction is False:
                     engine.dispose()
 
-                Credentials.assign_from_connection(engine)
+                attach_credentials(engine, credentials)
                 yield engine, engine
 
         finally:
             engine.dispose()
 
-    async def manage_async(self, engine, session=None):
+    async def manage_async(self, engine, session=None, credentials: Optional[Credentials] = None):
         from sqlalchemy.ext.asyncio.session import AsyncSession
 
         try:
             if self.session:
+                session_factory: Any
                 if isinstance(self.session, (sessionmaker, AsyncSession)):
                     session_factory = self.session
                 else:
@@ -157,7 +170,7 @@ class EngineManager:
                         await session.commit()
                         await session.close()
 
-                    Credentials.assign_from_connection(engine.sync_engine)
+                    attach_credentials(engine.sync_engine, credentials)
                     yield engine, session
             else:
                 async with engine.begin() as conn:
@@ -167,7 +180,7 @@ class EngineManager:
                 if not self.actions_share_transaction:
                     await engine.dispose()
 
-                Credentials.assign_from_connection(engine.sync_engine)
+                attach_credentials(engine.sync_engine, credentials)
                 yield engine, engine
         finally:
             await engine.dispose()

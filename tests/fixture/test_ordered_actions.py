@@ -3,7 +3,7 @@ from sqlalchemy import Column, ForeignKey, Integer, String, text
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import relationship
 
-from pytest_mock_resources import create_postgres_fixture, Rows, Statements
+from pytest_mock_resources import postgres_fixture, Rows, Statements
 from pytest_mock_resources.sqlalchemy.compat import declarative_base
 from tests import skip_if_not_sqlalchemy2
 
@@ -42,7 +42,7 @@ class Test_non_shared_transaction_session:
         "CREATE TEMP TABLE user1 as SELECT DISTINCT CONCAT(name, 1) as name FROM stuffs.user"
     )
 
-    non_shared_transaction_session = create_postgres_fixture(
+    non_shared_transaction_session = postgres_fixture(
         rows, temp_table, additional_rows, session=True, actions_share_transaction=False
     )
 
@@ -59,9 +59,7 @@ class Test_non_shared_transaction_engine:
         "CREATE TEMP TABLE user1 as SELECT DISTINCT CONCAT(name, 1) as name FROM stuffs.user"
     )
 
-    postgres = create_postgres_fixture(
-        rows, temp_table, additional_rows, actions_share_transaction=False
-    )
+    postgres = postgres_fixture(rows, temp_table, additional_rows, actions_share_transaction=False)
 
     @pytest.mark.postgres
     def test_engine_is_not_shared(self, postgres):
@@ -80,9 +78,7 @@ class Test_ordered_actions:
         "CREATE TEMP TABLE user1 as SELECT DISTINCT CONCAT(name, 1) as name FROM stuffs.user"
     )
 
-    postgres_ordered_actions = create_postgres_fixture(
-        rows, temp_table, additional_rows, session=True
-    )
+    postgres_ordered_actions = postgres_fixture(rows, temp_table, additional_rows, session=True)
 
     @pytest.mark.parametrize("run", range(5))
     @pytest.mark.postgres
@@ -101,7 +97,7 @@ class Test_postgres_session_function:
     def session_function(session):  # noqa: N805
         session.add(User(name="Fake Name", objects=[Object(name="Boots")]))
 
-    postgres_session_function = create_postgres_fixture(Base, session_function, session=True)
+    postgres_session_function = postgres_fixture(Base, session_function, session=True)
 
     @pytest.mark.parametrize("run", range(5))
     @pytest.mark.postgres
@@ -115,7 +111,7 @@ class Test_postgres_session_function:
         assert result == ["Fake Name"]
 
 
-postgres_metadata_only = create_postgres_fixture(Base.metadata, session=True)
+postgres_metadata_only = postgres_fixture(Base.metadata, session=True)
 
 
 def test_metadata_only(postgres_metadata_only):
@@ -130,7 +126,7 @@ class Test_postgres_ordered_actions_async:
         "CREATE TEMP TABLE user1 as SELECT DISTINCT CONCAT(name, 1) as name FROM stuffs.user"
     )
 
-    postgres_ordered_actions_async = create_postgres_fixture(
+    postgres_ordered_actions_async = postgres_fixture(
         rows,
         temp_table,
         additional_rows,
@@ -161,7 +157,7 @@ class Test_session_function_async:
     def async_session_function(session):  # noqa: N805
         session.add(User(name="Fake Name", objects=[Object(name="Boots")]))
 
-    postgres_session_function_async = create_postgres_fixture(
+    postgres_session_function_async = postgres_fixture(
         Base, async_session_function, async_=True, session=True
     )
 
@@ -179,7 +175,7 @@ class Test_session_function_async:
         assert result == ["Fake Name"]
 
 
-engine_function = create_postgres_fixture(
+engine_function = postgres_fixture(
     Base,
     lambda engine: engine.execute(text("insert into stuffs.user (name) values ('fake')")),
 )
@@ -195,7 +191,7 @@ def async_engine_function(conn):
     conn.execute(text("insert into stuffs.user (name) values ('fake')"))
 
 
-async_engine_function = create_postgres_fixture(Base, async_engine_function, async_=True)
+async_engine_function = postgres_fixture(Base, async_engine_function, async_=True)
 
 
 @pytest.mark.asyncio
@@ -207,7 +203,7 @@ async def test_async_engine_function(async_engine_function):
     assert "fake" == result
 
 
-non_template_database = create_postgres_fixture(Base, additional_rows, template_database=False)
+non_template_database = postgres_fixture(Base, additional_rows, template_database=False)
 
 
 @pytest.mark.parametrize("run", range(5))
@@ -241,7 +237,7 @@ class Test_multi_metadata_schemata:
 
         id = Column(Integer, primary_key=True, autoincrement=True)
 
-    multi_metadata_schemata = create_postgres_fixture(Base, Base2)
+    multi_metadata_schemata = postgres_fixture(Base, Base2)
 
     @pytest.mark.postgres
     def test_creates_all_metadata_schemas(self, multi_metadata_schemata):

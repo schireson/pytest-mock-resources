@@ -1,19 +1,19 @@
 from sqlalchemy import text
 
 from pytest_mock_resources import (
-    create_mssql_fixture,
-    create_mysql_fixture,
-    create_postgres_fixture,
-    create_redshift_fixture,
-    create_sqlite_fixture,
+    mssql_fixture,
+    mysql_fixture,
+    postgres_fixture,
+    redshift_fixture,
+    sqlite_fixture,
     Statements,
 )
 
 statements = Statements("CREATE VIEW cool_view as select 3", "CREATE VIEW cool_view_2 as select 1")
-postgres = create_postgres_fixture(statements)
-sqlite = create_sqlite_fixture(statements)
-mysql = create_mysql_fixture(statements)
-mssql = create_mssql_fixture(
+postgres = postgres_fixture(statements)
+sqlite = sqlite_fixture(statements)
+mysql = mysql_fixture(statements)
+mssql = mssql_fixture(
     # SQL Server requires every column of a view to be named.
     Statements(
         "CREATE VIEW cool_view AS SELECT 3 AS value",
@@ -86,7 +86,7 @@ statements = Statements(
     """
     )
 )
-redshift = create_redshift_fixture(statements)
+redshift = redshift_fixture(statements)
 
 
 def test_multi_statement_statements(redshift):

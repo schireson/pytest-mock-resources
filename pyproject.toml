@@ -20,11 +20,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-sqlalchemy = ["sqlalchemy>1.0,!=1.4.0,!=1.4.1,!=1.4.2,!=1.4.3,!=1.4.4,!=1.4.5,!=1.4.6,!=1.4.7,!=1.4.8,!=1.4.9,!=1.4.10,!=1.4.11,!=1.4.12,!=1.4.13,!=1.4.14,!=1.4.15,!=1.4.16,!=1.4.17,!=1.4.18,!=1.4.19,!=1.4.20,!=1.4.21,!=1.4.22,!=1.4.23"]
+sqlalchemy = [
+    "sqlalchemy>1.0,!=1.4.0,!=1.4.1,!=1.4.2,!=1.4.3,!=1.4.4,!=1.4.5,!=1.4.6,!=1.4.7,!=1.4.8,!=1.4.9,!=1.4.10,!=1.4.11,!=1.4.12,!=1.4.13,!=1.4.14,!=1.4.15,!=1.4.16,!=1.4.17,!=1.4.18,!=1.4.19,!=1.4.20,!=1.4.21,!=1.4.22,!=1.4.23",
+]
 docker = ["python-on-whales>=0.22.0", "filelock"]
 postgres = ["pytest-mock-resources[sqlalchemy]", "psycopg2", "python-on-whales>=0.22.0", "filelock"]
 postgres-binary = ["pytest-mock-resources[sqlalchemy]", "psycopg2-binary", "python-on-whales>=0.22.0", "filelock"]
-postgres-async = ["pytest-mock-resources[sqlalchemy]", "asyncpg", "python-on-whales>=0.22.0", "filelock"]
+postgres-async = ["pytest-mock-resources[sqlalchemy]", "asyncpg", "greenlet!=0.4.17", "python-on-whales>=0.22.0", "filelock"]
 redshift = ["pytest-mock-resources[sqlalchemy]", "boto3", "moto", "sqlparse", "python-on-whales>=0.22.0", "filelock"]
 mongo = ["pymongo", "python-on-whales>=0.22.0", "filelock"]
 moto = ["boto3", "python-on-whales>=0.22.0", "filelock"]
@@ -60,6 +62,7 @@ dev = [
     "types-redis>=3.5.6,<4",
     "types-requests",
     "types-six>=1.16.0,<2",
+    "sqlalchemy[asyncio]",
 ]
 docs = ["sphinx", "furo", "sphinx-autodoc-typehints", "sphinx-autobuild", "myst-parser", "sphinx-pyproject"]
 

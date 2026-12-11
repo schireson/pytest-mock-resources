@@ -1,12 +1,16 @@
+from contextlib import contextmanager
+from typing import Optional
+
 import pytest
 import sqlalchemy
 import sqlalchemy.exc
 from sqlalchemy import text
 
+from pytest_mock_resources.companions import companion_value, with_companions
+from pytest_mock_resources.creds import Credentials
 from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture.base import warn_drop_failed
 from pytest_mock_resources.hooks import use_cleanup_databases
-from pytest_mock_resources.sqlalchemy import compat as sa_compat
 from pytest_mock_resources.sqlalchemy import EngineManager
 
 
@@ -25,35 +29,64 @@ def mssql_fixture(
     }
 
     @pytest.fixture(scope=scope)
-    def _(pytestconfig, pmr_mssql_container):
+    def credentials(*_, pytestconfig, pmr_mssql_container):
+        with _provisioned(
+            pmr_mssql_container,
+            cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
+        ) as credentials:
+            yield credentials
+
+    @pytest.fixture(scope=scope)
+    def client(*_, request, pytestconfig, pmr_mssql_container):
         fixture = _sync_fixture(
             pmr_mssql_container,
             engine_manager_kwargs,
             engine_kwargs or {},
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
+            credentials=companion_value(request, "credentials", lambda: None),
         )
         for _, conn in fixture:
             yield conn
 
-    return _
+    return with_companions(client, scope=scope, credentials=credentials)
 
 
-def _sync_fixture(pmr_config, engine_manager_kwargs, engine_kwargs, *, cleanup_databases):
-    engine_manager = EngineManager.create(fixture="mssql", **engine_manager_kwargs)
-
-    database_name = _create_clean_database(pmr_config)
+@contextmanager
+def _provisioned(config, *, cleanup_databases):
+    """Provide the credentials of a new database, which is dropped afterwards if requested."""
+    database_name = _create_clean_database(config)
     try:
-        engine = get_sqlalchemy_engine(pmr_config, database_name, **engine_kwargs)
-        yield from engine_manager.manage_sync(engine)
+        yield config.credentials(database_name)
     finally:
         if cleanup_databases:
-            _drop_database(pmr_config, database_name)
+            _drop_database(config, database_name)
+
+
+def _sync_fixture(
+    pmr_config,
+    engine_manager_kwargs,
+    engine_kwargs,
+    *,
+    cleanup_databases,
+    credentials: Optional[Credentials] = None,
+):
+    """Manage an engine for the database of `credentials`, or else for a new database."""
+    engine_manager = EngineManager.create(fixture="mssql", **engine_manager_kwargs)
+
+    if credentials is not None:
+        engine = connect(credentials, **engine_kwargs)
+        yield from engine_manager.manage_sync(engine, credentials=credentials)
+        return
+
+    with _provisioned(pmr_config, cleanup_databases=cleanup_databases) as credentials:
+        engine = connect(credentials, **engine_kwargs)
+        yield from engine_manager.manage_sync(engine, credentials=credentials)
 
 
 def _drop_database(config, database_name):
     try:
-        root_engine = get_sqlalchemy_engine(
-            config, config.root_database, isolation_level="AUTOCOMMIT"
+        root_engine = connect(
+            config.credentials(config.root_database), isolation_level="AUTOCOMMIT"
         )
         try:
             with root_engine.connect() as conn:
@@ -78,7 +111,7 @@ _TABLE_ALREADY_EXISTS = 2714
 
 
 def _create_clean_database(config):
-    root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
+    root_engine = connect(config.credentials(config.root_database), isolation_level="AUTOCOMMIT")
     try:
         with root_engine.connect() as conn:
             try:
@@ -105,19 +138,12 @@ def _create_clean_database(config):
     return database_name
 
 
-def get_sqlalchemy_engine(config, database_name, **engine_kwargs):
+def connect(credentials, **engine_kwargs):
+    """Create an engine for `credentials`, verifying that it is connected."""
     with require_extra(pymssql="mssql"):
         import pymssql  # noqa: F401 (the driver used by the `mssql+pymssql` url)
 
-    url = sa_compat.URL(
-        "mssql+pymssql",
-        username=config.username,
-        password=config.password,
-        host=config.host,
-        port=config.port,
-        database=database_name,
-    )
-    engine = sqlalchemy.create_engine(url, **engine_kwargs)
+    engine = credentials.create_engine(**engine_kwargs)
 
     # Verify engine is connected
     engine.connect().close()

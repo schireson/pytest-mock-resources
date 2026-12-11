@@ -1,9 +1,9 @@
 import redis
 
-from pytest_mock_resources import create_redis_fixture
+from pytest_mock_resources import redis_fixture
 
-redis_client = create_redis_fixture()
-redis_client_decode = create_redis_fixture(decode_responses=True)
+redis_client = redis_fixture()
+redis_client_decode = redis_fixture(decode_responses=True)
 
 
 def _sets_setup(redis_client):
@@ -36,6 +36,15 @@ class TestGeneric:
         r.set("foo", "bar")
         value = r.get("foo").decode("utf-8")
         assert value == "bar"
+
+    def test_the_credentials_companion_describes_the_fixture(
+        self, redis_client, redis_client_credentials
+    ):
+        assert redis_client_credentials == redis_client.pmr_credentials
+
+        r = redis.Redis(**redis_client_credentials.as_redis_kwargs())
+        r.set("foo", "bar")
+        assert redis_client.get("foo") == b"bar"
 
     def test_custom_connection_url(self, redis_client):
         r = redis.from_url(redis_client.pmr_credentials.as_url())

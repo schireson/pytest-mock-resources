@@ -5,7 +5,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, text, Uni
 from sqlalchemy.dialects.postgresql import JSON, JSONB
 from sqlalchemy.exc import IntegrityError, SAWarning
 
-from pytest_mock_resources import create_postgres_fixture, create_sqlite_fixture, Rows
+from pytest_mock_resources import postgres_fixture, Rows, sqlite_fixture
 from pytest_mock_resources.fixture.sqlite.fixture import utc
 from pytest_mock_resources.sqlalchemy.compat import declarative_base, select
 from tests import skip_if_sqlalchemy2
@@ -40,7 +40,7 @@ class ColumnTypesTable(Base):
 column_types_table = ColumnTypesTable.__table__
 
 
-sqlite = create_sqlite_fixture(Base, Rows(Thing(id=1, name="foo")))
+sqlite = sqlite_fixture(Base, Rows(Thing(id=1, name="foo")))
 
 
 def test_create_schema(sqlite):
@@ -64,7 +64,7 @@ def test_foreign_keys(sqlite):
             conn.execute(text("INSERT INTO other.fk (id, thing_id) VALUES (2, 2)"))
 
 
-pg = create_postgres_fixture(Base, Rows(Thing(id=1, name="foo")))
+pg = postgres_fixture(Base, Rows(Thing(id=1, name="foo")))
 
 
 def test_json_column(sqlite):
@@ -107,8 +107,8 @@ class NumericTable(NumericBase):
     value = Column(Numeric(), nullable=False)
 
 
-sqlite_with_warnings = create_sqlite_fixture(NumericBase, decimal_warnings=True)
-sqlite_without_warnings = create_sqlite_fixture(NumericBase)
+sqlite_with_warnings = sqlite_fixture(NumericBase, decimal_warnings=True)
+sqlite_without_warnings = sqlite_fixture(NumericBase)
 
 
 @skip_if_sqlalchemy2
@@ -138,8 +138,8 @@ class DTTable(DateTimeBase):
 
 
 dt_table = DTTable.__table__
-sqlite_dt = create_sqlite_fixture(DateTimeBase)
-pg_dt = create_postgres_fixture(DateTimeBase)
+sqlite_dt = sqlite_fixture(DateTimeBase)
+pg_dt = postgres_fixture(DateTimeBase)
 
 
 class Foo(tzinfo):

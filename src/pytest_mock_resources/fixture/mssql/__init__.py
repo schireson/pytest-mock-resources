@@ -8,6 +8,7 @@ from pytest_mock_resources.fixture.mssql.container import (
 
 __all__ = [
     "MssqlConfig",
+    "mssql_fixture",
     "create_mssql_fixture",
     "mssql_config_fixture",
     "pmr_mssql_config",
@@ -15,7 +16,7 @@ __all__ = [
 ]
 
 
-def create_mssql_fixture(
+def mssql_fixture(
     *ordered_actions,
     scope="function",
     tables=None,
@@ -43,9 +44,9 @@ def create_mssql_fixture(
             `pmr_cleanup_databases` ini setting, and otherwise defaults to True.
     """
     with require_extra(sqlalchemy="sqlalchemy"):
-        from pytest_mock_resources.fixture.mssql.fixture import mssql_fixture
+        from pytest_mock_resources.fixture.mssql.fixture import mssql_fixture as impl
 
-    return mssql_fixture(
+    return impl(
         *ordered_actions,
         scope=scope,
         tables=tables,
@@ -53,3 +54,7 @@ def create_mssql_fixture(
         engine_kwargs=engine_kwargs,
         cleanup_databases=cleanup_databases,
     )
+
+
+# Backwards compatible name.
+create_mssql_fixture = mssql_fixture

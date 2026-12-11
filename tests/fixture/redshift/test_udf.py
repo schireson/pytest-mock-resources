@@ -4,9 +4,9 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import InternalError
 
-from pytest_mock_resources import create_redshift_fixture
+from pytest_mock_resources import redshift_fixture
 
-redshift = create_redshift_fixture()
+redshift = redshift_fixture()
 
 
 class TestUdf:

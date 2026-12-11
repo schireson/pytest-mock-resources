@@ -1,7 +1,12 @@
 from importlib import import_module
 from typing import TYPE_CHECKING
 
+from pytest_mock_resources.companions import (  # noqa
+    pytest_collectstart,
+    pytest_plugin_registered,
+)
 from pytest_mock_resources.container import get_container
+from pytest_mock_resources.creds import Credentials
 from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture import (
     create_mongo_fixture,
@@ -15,9 +20,13 @@ from pytest_mock_resources.fixture import (
     create_redshift_fixture,
     create_sqlite_fixture,
     mongo_config_fixture,
+    mongo_fixture,
     moto_config_fixture,
+    moto_fixture,
     mssql_config_fixture,
+    mssql_fixture,
     mysql_config_fixture,
+    mysql_fixture,
     pmr_mongo_config,
     pmr_mongo_container,
     pmr_moto_config,
@@ -33,10 +42,15 @@ from pytest_mock_resources.fixture import (
     pmr_redshift_config,
     pmr_redshift_container,
     postgres_config_fixture,
+    postgres_container_fixture,
+    postgres_fixture,
     redis_config_fixture,
+    redis_fixture,
     redshift_config_fixture,
+    redshift_fixture,
     S3Bucket,
     S3Object,
+    sqlite_fixture,
 )
 from pytest_mock_resources.fixture.mongo.config import MongoConfig
 from pytest_mock_resources.fixture.moto.config import MotoConfig
@@ -54,7 +68,6 @@ from pytest_mock_resources.hooks import (  # noqa
 
 if TYPE_CHECKING:
     from pytest_mock_resources.sqlalchemy import Rows, Statements, StaticStatements
-    from pytest_mock_resources.sqlalchemy.creds import Credentials
 
 __all__ = [
     "Credentials",
@@ -70,16 +83,25 @@ __all__ = [
     "StaticStatements",
     "S3Bucket",
     "S3Object",
+    "mongo_fixture",
     "create_mongo_fixture",
+    "moto_fixture",
     "create_moto_fixture",
+    "mssql_fixture",
     "create_mssql_fixture",
+    "mysql_fixture",
     "create_mysql_fixture",
+    "postgres_fixture",
     "create_postgres_fixture",
     "postgres_config_fixture",
     "create_postgres_config_fixture",
+    "postgres_container_fixture",
     "create_postgres_container_fixture",
+    "redis_fixture",
     "create_redis_fixture",
+    "redshift_fixture",
     "create_redshift_fixture",
+    "sqlite_fixture",
     "create_sqlite_fixture",
     "get_container",
     "mongo_config_fixture",
@@ -106,7 +128,6 @@ __all__ = [
 
 # These names require `sqlalchemy`, so they're imported on first access rather than at import time.
 _SQLALCHEMY_EXPORTS = {
-    "Credentials": "pytest_mock_resources.sqlalchemy.creds",
     "Rows": "pytest_mock_resources.sqlalchemy",
     "Statements": "pytest_mock_resources.sqlalchemy",
     "StaticStatements": "pytest_mock_resources.sqlalchemy",

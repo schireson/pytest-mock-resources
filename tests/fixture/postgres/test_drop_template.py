@@ -198,10 +198,10 @@ def build_inner_test(template, *, cleanup_databases):
 import pathlib
 
 import pytest_mock_resources.fixture.postgres.fixture as postgresql
-from pytest_mock_resources import create_postgres_fixture
+from pytest_mock_resources import postgres_fixture
 
 postgresql.generate_fixture_id = lambda enabled, name: "{template}"
-inner_postgres = create_postgres_fixture(cleanup_databases={cleanup_databases})
+inner_postgres = postgres_fixture(cleanup_databases={cleanup_databases})
 
 
 def test_inner(inner_postgres):

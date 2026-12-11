@@ -7,7 +7,7 @@ fast as possible, but tests using postgres objectively run more slowly than thos
 While SQLite cannot match Postgres perfectly, in many scenarios (particularly those which use ORMs,
 which tend to make use of cross-compatible database features) it can be used to more quickly verify
 the code. And in the event that you begin using a feature only supportable in postgres, or which
-behaves differently in SQLite, you're one :code:`s/create_slite_fixture/create_postgres_fixture`
+behaves differently in SQLite, you're one :code:`s/sqlite_fixture/postgres_fixture`
 away from resolving that problem. Additionally, you can choose to only use postgres for the subset
 of tests which require such features.
 

@@ -1,9 +1,9 @@
 Moto
 ====
 
-Users can test AWS dependent code using the `create_moto_fixture`.
+Users can test AWS dependent code using the `moto_fixture`.
 
-.. autofunction:: pytest_mock_resources.create_moto_fixture
+.. autofunction:: pytest_mock_resources.moto_fixture
 
 Consider the following example:
 
@@ -20,12 +20,12 @@ A user could test this as follows:
 
     # tests/some_test.py
 
-    from pytest_mock_resources import create_moto_fixture
+    from pytest_mock_resources import moto_fixture
     from pytest_mock_resources.fixture.moto import Session
 
     from some_module import list_files
 
-    moto = create_moto_fixture()
+    moto = moto_fixture()
 
     def test_list_files(moto: Session):
         s3_client = moto.client("s3")
@@ -48,10 +48,10 @@ object. Namely you would generally want to call `.client(...)` or `.resource(...
    .. code-block:: python
 
       import boto3
-      from pytest_mock_resources import create_moto_fixture
+      from pytest_mock_resources import moto_fixture
       from pytest_mock_resources.fixture.moto import Session
 
-      moto = create_moto_fixture()
+      moto = moto_fixture()
 
       def test_list_files(moto: Session):
           kwargs = moto.pmr_credentials.as_kwargs()
@@ -74,7 +74,7 @@ For moto, this represents as physical infrastructure/configuration/objects withi
 the moto "AWS account" being used by your test.
 
 Per the note above, each test executes in a unique moto "AWS account". This means
-that two ``create_moto_fixture`` fixtures with different infrastructure will be
+that two ``moto_fixture`` fixtures with different infrastructure will be
 completely distinct and not leak state (either between tests or between fixtures).
 
 .. note::
@@ -90,11 +90,11 @@ These objects help reduce boilerplate around setting up buckets/files among test
 
 .. code-block:: python
 
-   from pytest_mock_resources import create_moto_fixture, S3Bucket, S3Object
+   from pytest_mock_resources import moto_fixture, S3Bucket, S3Object
    from pytest_mock_resources.fixture.moto import Session
 
    bucket = S3Bucket("test")
-   moto = create_moto_fixture(
+   moto = moto_fixture(
        S3Bucket("other_bucket"),
        bucket,
        bucket.object("test.csv", "a,b,c\n1,2,3"),

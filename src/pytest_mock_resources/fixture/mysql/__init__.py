@@ -8,6 +8,7 @@ from pytest_mock_resources.fixture.mysql.container import (
 
 __all__ = [
     "MysqlConfig",
+    "mysql_fixture",
     "create_mysql_fixture",
     "mysql_config_fixture",
     "pmr_mysql_config",
@@ -15,7 +16,7 @@ __all__ = [
 ]
 
 
-def create_mysql_fixture(
+def mysql_fixture(
     *ordered_actions,
     scope="function",
     tables=None,
@@ -37,12 +38,16 @@ def create_mysql_fixture(
         engine_kwargs: Optional set of kwargs to send into the engine on creation.
     """
     with require_extra(sqlalchemy="sqlalchemy"):
-        from pytest_mock_resources.fixture.mysql.fixture import mysql_fixture
+        from pytest_mock_resources.fixture.mysql.fixture import mysql_fixture as impl
 
-    return mysql_fixture(
+    return impl(
         *ordered_actions,
         scope=scope,
         tables=tables,
         session=session,
         engine_kwargs=engine_kwargs,
     )
+
+
+# Backwards compatible name.
+create_mysql_fixture = mysql_fixture

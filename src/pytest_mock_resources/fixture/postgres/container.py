@@ -35,7 +35,7 @@ def postgres_config_fixture(
 create_postgres_config_fixture = postgres_config_fixture
 
 
-def create_postgres_container_fixture(
+def postgres_container_fixture(
     *, config: Optional[PostgresConfig] = None, scope: Scope = "session"
 ):
     """Create a fixture for the underlying postgres container.
@@ -44,7 +44,7 @@ def create_postgres_container_fixture(
     which would only otherwise be possible by inlining the default fixture's source implementation.
 
     Examples:
-        >>> pmr_postgres_container = create_postgres_container_fixture(scope="function")
+        >>> pmr_postgres_container = postgres_container_fixture(scope="function")
 
     Arguments:
         config: A postgres configuration instance to use as the default. When left unspecified, defaults
@@ -61,4 +61,7 @@ def create_postgres_container_fixture(
 
 
 pmr_postgres_config = postgres_config_fixture()
-pmr_postgres_container = create_postgres_container_fixture()
+# Backwards compatible name.
+create_postgres_container_fixture = postgres_container_fixture
+
+pmr_postgres_container = postgres_container_fixture()

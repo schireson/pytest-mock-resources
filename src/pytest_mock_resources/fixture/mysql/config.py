@@ -3,6 +3,7 @@ from typing import Any, ClassVar, Mapping, Optional
 
 from pytest_mock_resources.config import DockerContainerConfig, UNSET
 from pytest_mock_resources.container import ContainerCheckFailed
+from pytest_mock_resources.creds import Credentials
 from pytest_mock_resources.extras import require_extra
 
 
@@ -27,6 +28,8 @@ class MysqlConfig(DockerContainerConfig):
             Defaults to :code:`"password"`.
         root_database (str): The name of the root database to create.
             Defaults to :code:`"dev"`.
+        drivername (str): The sqlalchemy driver to use
+            Defaults to :code:`"mysql+pymysql"`.
         container_args (Mapping[str, Any]): Extra keyword arguments forwarded
             to :code:`python_on_whales.DockerClient.run`. Useful for flags
             that are not otherwise exposed by PMR, such as :code:`memory`,
@@ -46,12 +49,25 @@ class MysqlConfig(DockerContainerConfig):
         #      internals.
         "username": "root",
         "password": "password",
+        "drivername": "mysql+pymysql",
         "root_database": "dev",
     }
 
     username: Optional[str] = UNSET
     password: Optional[str] = field(default=UNSET, repr=False)
     root_database: Optional[str] = UNSET
+    drivername: str = UNSET
+
+    def credentials(self, database: str) -> Credentials:
+        """Produce the credentials for a database of this (resolved) config's server."""
+        return Credentials(
+            drivername=self.drivername,
+            host=self.host,
+            port=self.port,
+            database=database,
+            username=self.username,
+            password=self.password,
+        )
 
     def environment(self):
         return {
@@ -63,10 +79,10 @@ class MysqlConfig(DockerContainerConfig):
         with require_extra(sqlalchemy="sqlalchemy"):
             import sqlalchemy.exc
 
-            from pytest_mock_resources.fixture.mysql.fixture import get_sqlalchemy_engine
+            from pytest_mock_resources.fixture.mysql.fixture import connect
 
         try:
-            get_sqlalchemy_engine(self, self.root_database)
+            connect(self.credentials(self.root_database))
         except sqlalchemy.exc.OperationalError:
             raise ContainerCheckFailed(
                 f"Unable to connect to a presumed MySQL test container via given config: {self}"

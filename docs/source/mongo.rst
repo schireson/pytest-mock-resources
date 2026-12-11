@@ -1,7 +1,7 @@
 Mongo
 =====
 
-Users can test MongoDB dependent code using the `create_mongo_fixture`.
+Users can test MongoDB dependent code using the `mongo_fixture`.
 
 Consider the following example:
 
@@ -20,10 +20,10 @@ A user can test this as follows:
 
     # tests/some_test.py
 
-    from pytest_mock_resources import create_mongo_fixture
+    from pytest_mock_resources import mongo_fixture
     from some_module import insert_into_customer
 
-    mongo = create_mongo_fixture()
+    mongo = mongo_fixture()
 
     def test_insert_into_customer(mongo):
         insert_into_customer(mongo)
@@ -37,7 +37,9 @@ A user can test this as follows:
 Custom Connections
 ------------------
 
-Custom connections can also be generated via the fixture's yielded attributes/MONGO_* fixtures:
+Every mongo fixture also defines a companion :code:`<fixture name>_credentials` fixture, which provides
+the (typed) credentials of the fixture's database, without anything being attached to the fixture's
+value. Request it like any other fixture:
 
 .. code-block:: python
 
@@ -45,14 +47,14 @@ Custom connections can also be generated via the fixture's yielded attributes/MO
 
     from pymongo import MongoClient
 
-    from pytest_mock_resources import create_mongo_fixture
+    from pytest_mock_resources import mongo_fixture
 
-    mongo = create_mongo_fixture()
+    mongo = mongo_fixture()
 
 
-    def test_create_custom_connection(mongo):
-        client = MongoClient(**mongo.pmr_credentials.as_mongo_kwargs())
-        db = client[mongo.config["database"]]
+    def test_create_custom_connection(mongo, mongo_credentials):
+        client = MongoClient(**mongo_credentials.as_mongo_kwargs())
+        db = client[mongo_credentials.database]
 
         collection = db["customers"]
         to_insert = [
@@ -65,3 +67,12 @@ Custom connections can also be generated via the fixture's yielded attributes/MO
         returned = [row for row in result]
 
         assert returned == to_insert
+
+The companion is added alongside the fixture, so it is available for fixtures defined at the module
+level of a test module or :code:`conftest.py`. Each fixture has its own: a :code:`mongo_2 = mongo_fixture()`
+has a :code:`mongo_2_credentials`. If a fixture of that name already exists, it is left alone, and the companion is not available under that name.
+
+.. note::
+
+   The :code:`pmr_credentials` attribute of the yielded database is deprecated in favor of the
+   companion fixture.

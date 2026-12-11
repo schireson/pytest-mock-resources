@@ -1,9 +1,50 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, ClassVar, Mapping, Optional
 
 from pytest_mock_resources.config import DockerContainerConfig, UNSET
 from pytest_mock_resources.container import ContainerCheckFailed
+from pytest_mock_resources.dictable import DictableCredentials
 from pytest_mock_resources.extras import require_extra
+from pytest_mock_resources.urls import render_url
+
+
+@dataclass
+class RedisCredentials(DictableCredentials):
+    """Return as `pmr_credentials` attribute on the redis fixture."""
+
+    host: Optional[str]
+    port: Optional[int]
+    database: int
+    username: Optional[str]
+    password: Optional[str] = field(repr=False)
+
+    def as_url(self):
+        """Return a stringified redis URL."""
+        return render_url(
+            "redis", self.host, self.port, self.database, self.username, self.password
+        )
+
+    def as_redis_kwargs(self):
+        """Return the valid arguments to a redis client."""
+        return {
+            "host": self.host,
+            "port": self.port,
+            "db": self.database,
+            "username": self.username,
+            "password": self.password,
+        }
+
+    @classmethod
+    def from_client(cls, client) -> "RedisCredentials":
+        """Derive the credentials a redis client is connected with."""
+        kwargs = client.connection_pool.connection_kwargs
+        return cls(
+            host=kwargs["host"],
+            port=kwargs["port"],
+            database=kwargs.get("db", 0),
+            username=kwargs.get("username"),
+            password=kwargs.get("password"),
+        )
 
 
 @dataclass
@@ -43,6 +84,16 @@ class RedisConfig(DockerContainerConfig):
     }
 
     decode_responses: Optional[bool] = UNSET
+
+    def credentials(self, database: int) -> RedisCredentials:
+        """Produce the credentials for a database of this (resolved) config's server."""
+        return RedisCredentials(
+            host=self.host,
+            port=self.port,
+            database=database,
+            username=None,
+            password=None,
+        )
 
     def check_fn(self):
         with require_extra(redis="redis"):

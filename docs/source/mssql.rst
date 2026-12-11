@@ -3,9 +3,9 @@ SQL Server
 
 .. code-block:: python
 
-   from pytest_mock_resources import create_mssql_fixture
+   from pytest_mock_resources import mssql_fixture
 
-   mssql = create_mssql_fixture()
+   mssql = mssql_fixture()
 
    def test_query(mssql):
        with mssql.connect() as conn:

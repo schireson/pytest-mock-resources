@@ -42,11 +42,11 @@ def test_import_and_non_sqlalchemy_resources():
         code="""
         import pytest_mock_resources
         from pytest_mock_resources import (
-            create_mongo_fixture,
-            create_moto_fixture,
+            mongo_fixture,
+            moto_fixture,
             postgres_config_fixture,
-            create_postgres_container_fixture,
-            create_redis_fixture,
+            postgres_container_fixture,
+            redis_fixture,
             MongoConfig,
             PostgresConfig,
             pmr_postgres_container,
@@ -54,12 +54,37 @@ def test_import_and_non_sqlalchemy_resources():
             S3Bucket,
         )
 
-        create_mongo_fixture()
-        create_redis_fixture()
-        create_moto_fixture()
+        mongo_fixture()
+        redis_fixture()
+        moto_fixture()
         postgres_config_fixture(version="16")
-        create_postgres_container_fixture()
+        postgres_container_fixture()
         assert PostgresConfig(port=1234).resolve().port == 1234
+
+        assert "sqlalchemy" not in sys.modules
+        """,
+    )
+
+
+def test_credentials_without_sqlalchemy():
+    run_without(
+        "sqlalchemy",
+        code="""
+        from pytest_mock_resources import Credentials, PostgresConfig
+
+        config = PostgresConfig(drivername="postgresql+psycopg2").resolve()
+        credentials = config.credentials("some_database")
+        assert isinstance(credentials, Credentials)
+        assert credentials.as_psycopg2_kwargs()["dbname"] == "some_database"
+        assert "password" not in repr(credentials)
+
+        for method in (credentials.as_url, credentials.create_engine):
+            try:
+                method()
+            except ImportError as e:
+                assert "pytest-mock-resources[sqlalchemy]" in str(e), str(e)
+            else:
+                raise AssertionError("Expected an ImportError")
 
         assert "sqlalchemy" not in sys.modules
         """,
@@ -69,11 +94,11 @@ def test_import_and_non_sqlalchemy_resources():
 @pytest.mark.parametrize(
     "factory",
     [
-        "create_postgres_fixture",
-        "create_redshift_fixture",
-        "create_mssql_fixture",
-        "create_mysql_fixture",
-        "create_sqlite_fixture",
+        "postgres_fixture",
+        "redshift_fixture",
+        "mssql_fixture",
+        "mysql_fixture",
+        "sqlite_fixture",
     ],
 )
 def test_sqlalchemy_fixtures_explain_the_missing_extra(factory):
@@ -92,7 +117,7 @@ def test_sqlalchemy_fixtures_explain_the_missing_extra(factory):
     )
 
 
-@pytest.mark.parametrize("name", ["Credentials", "Rows", "Statements", "StaticStatements"])
+@pytest.mark.parametrize("name", ["Rows", "Statements", "StaticStatements"])
 def test_sqlalchemy_exports_explain_the_missing_extra(name):
     run_without(
         "sqlalchemy",
@@ -112,9 +137,9 @@ def test_sqlalchemy_exports_explain_the_missing_extra(name):
 @pytest.mark.parametrize(
     "module,extra,factory",
     [
-        ("pymongo", "mongo", "create_mongo_fixture"),
-        ("redis", "redis", "create_redis_fixture"),
-        ("boto3", "moto", "create_moto_fixture"),
+        ("pymongo", "mongo", "mongo_fixture"),
+        ("redis", "redis", "redis_fixture"),
+        ("boto3", "moto", "moto_fixture"),
     ],
 )
 def test_other_optional_dependencies_explain_the_missing_extra(module, extra, factory):

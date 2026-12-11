@@ -1,50 +1,35 @@
-from dataclasses import dataclass
-from typing import Optional
+from typing import Any
 
 import pymongo
 import pytest
 
-from pytest_mock_resources.dictable import DictableCredentials
-from pytest_mock_resources.urls import render_url
-
-
-@dataclass
-class MongoCredentials(DictableCredentials):
-    """Return as `pmr_credentials` attribute on the mongo fixture."""
-
-    host: str
-    port: int
-    database: str
-    username: Optional[str]
-    password: Optional[str]
-
-    def as_url(self):
-        """Return a stringified mongo URL."""
-        return render_url(
-            "mongodb", self.host, self.port, self.database, self.username, self.password
-        )
-
-    def as_mongo_kwargs(self):
-        """Return the valid arguments to a mongo client."""
-        return {
-            "host": self.host,
-            "port": self.port,
-            "username": self.username,
-            "password": self.password,
-            "authSource": self.database,
-        }
+from pytest_mock_resources.companions import companion_value, with_companions
+from pytest_mock_resources.fixture.mongo.config import MongoConfig, MongoCredentials
 
 
 def mongo_fixture(scope="function"):
     @pytest.fixture(scope=scope)
-    def _(pmr_mongo_container):
+    def credentials(*_, pmr_mongo_container):
         return _create_clean_database(pmr_mongo_container)
 
-    return _
+    @pytest.fixture(scope=scope)
+    def client(*_, request, pmr_mongo_container):
+        credentials = companion_value(
+            request, "credentials", lambda: _create_clean_database(pmr_mongo_container)
+        )
+
+        limited_client = pymongo.MongoClient(**credentials.as_mongo_kwargs())
+        limited_db = limited_client[credentials.database]
+
+        limited_db.pmr_credentials = credentials
+        return limited_db
+
+    return with_companions(client, scope=scope, credentials=credentials)
 
 
-def _create_clean_database(config):
-    root_client = pymongo.MongoClient(config.host, config.port)
+def _create_clean_database(config: MongoConfig) -> MongoCredentials:
+    assert config.root_database
+    root_client: "pymongo.MongoClient[Any]" = pymongo.MongoClient(config.host, config.port)
     root_db = root_client[config.root_database]
 
     # Create a collection called `pytestMockResourceDbs' in the admin tab if not already created.
@@ -61,17 +46,4 @@ def _create_clean_database(config):
     password = "password"  # noqa: S105
     new_database.command("createUser", db_id, pwd=password, roles=["dbOwner"])
 
-    #  pass back an authenticated db connection
-    limited_client = pymongo.MongoClient(
-        config.host, config.port, username=db_id, password=password, authSource=db_id
-    )
-    limited_db = limited_client[db_id]
-
-    limited_db.pmr_credentials = MongoCredentials(
-        host=config.host,
-        port=config.port,
-        username=db_id,
-        password=password,
-        database=db_id,
-    )
-    return limited_db
+    return config.credentials(db_id, username=db_id, password=password)

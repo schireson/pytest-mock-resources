@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import text
 
-from pytest_mock_resources import create_redshift_fixture
+from pytest_mock_resources import redshift_fixture
 from pytest_mock_resources.fixture.redshift.patch.redshift_ddl import (
     is_create_table,
     strip_redshift_table_options,
@@ -85,7 +85,7 @@ class TestIsCreateTable:
         assert not is_create_table("CREATE INDEX idx ON t (c)")
 
 
-redshift = create_redshift_fixture()
+redshift = redshift_fixture()
 
 
 def test_create_table_with_distkey_and_sortkey(redshift):

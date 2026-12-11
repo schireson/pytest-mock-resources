@@ -1,9 +1,8 @@
 from sqlalchemy import Column, event, Integer
 
-from pytest_mock_resources import create_postgres_fixture, PostgresConfig
+from pytest_mock_resources import postgres_fixture, PostgresConfig
 from pytest_mock_resources.fixture.postgres.fixture import (
     _produce_clean_database,
-    get_sqlalchemy_engine,
 )
 from pytest_mock_resources.sqlalchemy.compat import declarative_base
 
@@ -16,13 +15,13 @@ class Thing(Base):
     id = Column(Integer, autoincrement=True, primary_key=True)
 
 
-createdb_template_pg = create_postgres_fixture(Base, createdb_template="template0")
+createdb_template_pg = postgres_fixture(Base, createdb_template="template0")
 
 
 def test_create_clean_database_createdb_template(pmr_postgres_config, createdb_template_pg):
     """Assert `createdb_template` is included in emitted CREATE DATABASE statement."""
-    root_engine = get_sqlalchemy_engine(
-        pmr_postgres_config, pmr_postgres_config.root_database, isolation_level="AUTOCOMMIT"
+    root_engine = pmr_postgres_config.credentials(pmr_postgres_config.root_database).create_engine(
+        autocommit=True
     )
 
     statement = ""
@@ -49,7 +48,7 @@ def test_createdb_template(createdb_template_pg):
         conn.execute(Thing.__table__.insert().values({"id": 1}))
 
 
-nested_transaction = create_postgres_fixture(Base)
+nested_transaction = postgres_fixture(Base)
 
 
 def test_nested_transaction(nested_transaction):

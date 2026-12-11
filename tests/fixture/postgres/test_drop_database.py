@@ -3,18 +3,17 @@ import copy
 import pytest
 from sqlalchemy import text
 
-from pytest_mock_resources import create_postgres_fixture
+from pytest_mock_resources import postgres_fixture
 from pytest_mock_resources.fixture.base import asyncio_fixture, DatabaseDropWarning
 from pytest_mock_resources.fixture.postgres.fixture import (
     _async_fixture,
     _sync_fixture,
-    get_sqlalchemy_engine,
 )
 from tests import skip_if_not_sqlalchemy2
 
-postgres_default = create_postgres_fixture()
-postgres_disabled = create_postgres_fixture(cleanup_databases=False)
-postgres_default_async = create_postgres_fixture(async_=True)
+postgres_default = postgres_fixture()
+postgres_disabled = postgres_fixture(cleanup_databases=False)
+postgres_default_async = postgres_fixture(async_=True)
 
 MANAGER_KWARGS = {
     "ordered_actions": (),
@@ -65,7 +64,7 @@ def test_database_is_dropped_with_leaked_connection(pmr_postgres_container, pmr_
     fixture = _sync_fixture(pmr_postgres_config, MANAGER_KWARGS, {}, cleanup_databases=True)
     engine, _ = next(fixture)
     database_name = engine.url.database
-    leaked_engine = get_sqlalchemy_engine(pmr_postgres_config, database_name)
+    leaked_engine = pmr_postgres_config.credentials(database_name).create_engine()
     leaked_conn = leaked_engine.connect()
     assert count_connections(pmr_postgres_config, database_name) >= 1
 
@@ -224,7 +223,7 @@ def drop_database(config, database_name):
 
 
 def run_root_query(config, statement, params=None):
-    engine = get_sqlalchemy_engine(config, config.root_database, autocommit=True)
+    engine = config.credentials(config.root_database).create_engine(autocommit=True)
     with engine.connect() as conn:
         result = conn.execute(text(statement), params or {})
         rows = result.fetchall() if result.returns_rows else []
@@ -245,7 +244,7 @@ async def drop_database_async(config, database_name):
 
 
 async def run_root_query_async(config, statement):
-    engine = get_sqlalchemy_engine(config, config.root_database, async_=True, autocommit=True)
+    engine = config.credentials(config.root_database, async_=True).create_engine(autocommit=True)
     async with engine.connect() as conn:
         result = await conn.execute(text(statement))
         rows = result.all() if result.returns_rows else []

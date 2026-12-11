@@ -7,7 +7,7 @@ CI). Perhaps something can be worked out using a dind kind of setup.
 import pytest
 from sqlalchemy import text
 
-from pytest_mock_resources import create_postgres_fixture, get_container, PostgresConfig
+from pytest_mock_resources import get_container, postgres_fixture, PostgresConfig
 
 
 @pytest.fixture
@@ -15,7 +15,7 @@ def pmr_postgres_container(pytestconfig, pmr_postgres_config: PostgresConfig):
     yield from get_container(pytestconfig, pmr_postgres_config)
 
 
-pg = create_postgres_fixture(session=True)
+pg = postgres_fixture(session=True)
 
 
 class Test_postgres_fixture:

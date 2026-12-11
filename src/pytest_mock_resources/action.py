@@ -20,13 +20,13 @@ def validate_actions(actions, *, fixture: str | None, additional_types: Iterable
                 ["`" + ".".join([cls.__module__, cls.__name__]) + "`" for cls in additional_types]
             )
             raise ValueError(
-                f"`{action}` invalid: create_{fixture}_fixture function accepts "
+                f"`{action}` invalid: {fixture}_fixture function accepts "
                 f"{extra_types_str}, or `AbstractAction` subclasses as inputs."
             )
 
         if fixture and isinstance(action, AbstractAction) and fixture not in action.fixtures:
-            supported_fixtures = ", ".join([f"`create_{f}_fixture`" for f in action.fixtures])
+            supported_fixtures = ", ".join([f"`{f}_fixture`" for f in action.fixtures])
             raise ValueError(
-                f"`{action}` invalid: `{action.__class__}` is being used with `create_{fixture}_fixture` "
+                f"`{action}` invalid: `{action.__class__}` is being used with `{fixture}_fixture` "
                 f"but only supports: {supported_fixtures}."
             )

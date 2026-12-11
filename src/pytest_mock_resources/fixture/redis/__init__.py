@@ -8,6 +8,7 @@ from pytest_mock_resources.fixture.redis.container import (
 
 __all__ = [
     "RedisConfig",
+    "redis_fixture",
     "create_redis_fixture",
     "redis_config_fixture",
     "pmr_redis_config",
@@ -15,7 +16,7 @@ __all__ = [
 ]
 
 
-def create_redis_fixture(scope="function", decode_responses: bool = False):
+def redis_fixture(scope="function", decode_responses: bool = False):
     """Produce a Redis fixture.
 
     Any number of fixture functions can be created. Under the hood they will all share the same
@@ -42,6 +43,10 @@ def create_redis_fixture(scope="function", decode_responses: bool = False):
         KeyError: If any additional arguments are provided to the function than what is necessary.
     """
     with require_extra(redis="redis"):
-        from pytest_mock_resources.fixture.redis.fixture import redis_fixture
+        from pytest_mock_resources.fixture.redis.fixture import redis_fixture as impl
 
-    return redis_fixture(scope=scope, decode_responses=decode_responses)
+    return impl(scope=scope, decode_responses=decode_responses)
+
+
+# Backwards compatible name.
+create_redis_fixture = redis_fixture

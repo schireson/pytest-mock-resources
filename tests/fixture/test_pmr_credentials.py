@@ -2,34 +2,34 @@ import pytest
 from sqlalchemy import create_engine, text
 
 from pytest_mock_resources import (
-    create_mongo_fixture,
-    create_moto_fixture,
-    create_mssql_fixture,
-    create_mysql_fixture,
-    create_postgres_fixture,
-    create_redis_fixture,
-    create_redshift_fixture,
-    create_sqlite_fixture,
+    mongo_fixture,
+    moto_fixture,
+    mssql_fixture,
+    mysql_fixture,
+    postgres_fixture,
+    redis_fixture,
+    redshift_fixture,
+    sqlite_fixture,
 )
 from tests import skip_if_not_sqlalchemy2
 
-mongo = create_mongo_fixture()
-moto = create_moto_fixture()
-mysql = create_mysql_fixture()
-mysql_session = create_mysql_fixture(session=True)
-mssql = create_mssql_fixture()
-mssql_session = create_mssql_fixture(session=True)
-pg = create_postgres_fixture()
-pg_session = create_postgres_fixture(session=True)
-pg_async = create_postgres_fixture(async_=True)
-pg_async_session = create_postgres_fixture(async_=True, session=True)
-redis = create_redis_fixture()
-redshift = create_redshift_fixture()
-redshift_session = create_redshift_fixture(session=True)
-redshift_async = create_redshift_fixture(async_=True)
-redshift_async_session = create_redshift_fixture(async_=True, session=True)
-sqlite = create_sqlite_fixture()
-sqlite_session = create_sqlite_fixture(session=True)
+mongo = mongo_fixture()
+moto = moto_fixture()
+mysql = mysql_fixture()
+mysql_session = mysql_fixture(session=True)
+mssql = mssql_fixture()
+mssql_session = mssql_fixture(session=True)
+pg = postgres_fixture()
+pg_session = postgres_fixture(session=True)
+pg_async = postgres_fixture(async_=True)
+pg_async_session = postgres_fixture(async_=True, session=True)
+redis = redis_fixture()
+redshift = redshift_fixture()
+redshift_session = redshift_fixture(session=True)
+redshift_async = redshift_fixture(async_=True)
+redshift_async_session = redshift_fixture(async_=True, session=True)
+sqlite = sqlite_fixture()
+sqlite_session = sqlite_fixture(session=True)
 
 
 def test_mongo_pmr_credentials(mongo):

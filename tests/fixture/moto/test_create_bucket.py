@@ -1,6 +1,6 @@
-from pytest_mock_resources import create_moto_fixture, S3Bucket
+from pytest_mock_resources import moto_fixture, S3Bucket
 
-moto = create_moto_fixture(S3Bucket("foo"))
+moto = moto_fixture(S3Bucket("foo"))
 
 
 def test_create_bucket(moto):
