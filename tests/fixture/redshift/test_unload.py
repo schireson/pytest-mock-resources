@@ -1,8 +1,8 @@
+import moto
 import sqlalchemy
 from sqlalchemy.sql import text
 
 from pytest_mock_resources import create_redshift_fixture
-from pytest_mock_resources.compat import moto
 from tests import skip_if_sqlalchemy2
 from tests.fixture.redshift.utils import (
     fetch_values_from_s3_and_assert,

@@ -20,7 +20,7 @@ from pytest_mock_resources.fixture.mysql import (
     pmr_mysql_config,
     pmr_mysql_container,
 )
-from pytest_mock_resources.fixture.postgresql import (
+from pytest_mock_resources.fixture.postgres import (
     create_postgres_config_fixture,
     create_postgres_container_fixture,
     create_postgres_fixture,

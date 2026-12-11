@@ -2,8 +2,7 @@ import pytest
 from sqlalchemy import text
 
 from pytest_mock_resources import create_redshift_fixture
-from pytest_mock_resources.compat import psycopg2
-from pytest_mock_resources.patch.redshift.redshift_ddl import (
+from pytest_mock_resources.fixture.redshift.patch.redshift_ddl import (
     is_create_table,
     strip_redshift_table_options,
 )
@@ -107,6 +106,7 @@ def test_create_table_with_diststyle(redshift):
 
 
 def test_create_table_with_distkey_via_psycopg2(redshift):
+    psycopg2 = pytest.importorskip("psycopg2")
     config = redshift.pmr_credentials.as_psycopg2_kwargs()
     with psycopg2.connect(**config) as conn:
         with conn.cursor() as cursor:

@@ -3,7 +3,7 @@ from unittest import mock
 from sqlalchemy import Column, create_engine, Integer, text
 
 from pytest_mock_resources import create_mssql_fixture, MssqlConfig
-from pytest_mock_resources.compat.sqlalchemy import declarative_base, URL
+from pytest_mock_resources.sqlalchemy.compat import declarative_base, URL
 
 
 def test_mssql_container_accepts_queries_on_its_root_database(pmr_mssql_container):

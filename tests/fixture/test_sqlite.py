@@ -6,8 +6,8 @@ from sqlalchemy.dialects.postgresql import JSON, JSONB
 from sqlalchemy.exc import IntegrityError, SAWarning
 
 from pytest_mock_resources import create_postgres_fixture, create_sqlite_fixture, Rows
-from pytest_mock_resources.compat.sqlalchemy import declarative_base, select
-from pytest_mock_resources.fixture.sqlite import utc
+from pytest_mock_resources.fixture.sqlite.fixture import utc
+from pytest_mock_resources.sqlalchemy.compat import declarative_base, select
 from tests import skip_if_sqlalchemy2
 
 Base = declarative_base()

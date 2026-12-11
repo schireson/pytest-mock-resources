@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from pytest_mock_resources.compat import sqlalchemy
+from pytest_mock_resources.sqlalchemy import compat as sqlalchemy
 
 is_at_least_sqlalchemy2 = sqlalchemy.version.startswith("2.")
 is_sqlalchemy2 = sqlalchemy.version.startswith("1.4") or sqlalchemy.version.startswith("2.")

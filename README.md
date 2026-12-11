@@ -138,8 +138,12 @@ General features include:
 ## Installation
 
 ```bash
-# Basic fixture support i.e. SQLite
+# Basic fixture support
 pip install "pytest-mock-resources"
+
+# SQLAlchemy-based fixture support (SQLite, Postgres, MySQL, Redshift), installs `sqlalchemy`.
+# Currently also installed by default.
+pip install "pytest-mock-resources[sqlalchemy]"
 
 # General, docker-based fixture support
 pip install "pytest-mock-resources[docker]"

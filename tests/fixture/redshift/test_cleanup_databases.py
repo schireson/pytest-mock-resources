@@ -2,8 +2,8 @@ import pytest
 from sqlalchemy import text
 
 from pytest_mock_resources import create_redshift_fixture
-from pytest_mock_resources.container.postgres import get_sqlalchemy_engine
 from pytest_mock_resources.fixture.base import asyncio_fixture
+from pytest_mock_resources.fixture.postgres.fixture import get_sqlalchemy_engine
 from tests import skip_if_not_sqlalchemy2
 
 redshift_kept = create_redshift_fixture(cleanup_databases=False)

@@ -4,11 +4,10 @@ import uuid
 
 import pytest
 
-from pytest_mock_resources.fixture.base import generate_fixture_id
-from pytest_mock_resources.fixture.postgresql import (
+from pytest_mock_resources.fixture.base import DatabaseDropWarning, generate_fixture_id
+from pytest_mock_resources.fixture.postgres.fixture import (
     _async_fixture,
     _sync_fixture,
-    DatabaseDropWarning,
 )
 from pytest_mock_resources.templates import drop_templates
 from tests import skip_if_not_sqlalchemy2
@@ -198,7 +197,7 @@ def build_inner_test(template, *, cleanup_databases):
     return f"""
 import pathlib
 
-import pytest_mock_resources.fixture.postgresql as postgresql
+import pytest_mock_resources.fixture.postgres.fixture as postgresql
 from pytest_mock_resources import create_postgres_fixture
 
 postgresql.generate_fixture_id = lambda enabled, name: "{template}"

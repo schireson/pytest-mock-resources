@@ -1,30 +1,16 @@
-import pytest
+from pytest_mock_resources.extras import require_extra
+from pytest_mock_resources.fixture.redshift.config import RedshiftConfig
+from pytest_mock_resources.fixture.redshift.container import (
+    pmr_redshift_config,
+    pmr_redshift_container,
+)
 
-from pytest_mock_resources.container.base import get_container
-from pytest_mock_resources.container.redshift import RedshiftConfig
-from pytest_mock_resources.fixture.base import asyncio_fixture, generate_fixture_id
-from pytest_mock_resources.fixture.postgresql import _async_fixture, _sync_fixture
-from pytest_mock_resources.hooks import use_cleanup_databases
-from pytest_mock_resources.patch.redshift import psycopg2, sqlalchemy
-
-
-@pytest.fixture(scope="session")
-def pmr_redshift_config():
-    """Override this fixture with a :class:`RedshiftConfig` instance to specify different defaults.
-
-    Note that, by default, redshift uses a postgres container.
-
-    Examples:
-        >>> @pytest.fixture(scope='session')
-        ... def pmr_redshift_config():
-        ...     return RedshiftConfig(image="postgres:9.6.10", root_database="foo")
-    """
-    return RedshiftConfig()
-
-
-@pytest.fixture(scope="session")
-def pmr_redshift_container(pytestconfig, pmr_redshift_config):
-    yield from get_container(pytestconfig, pmr_redshift_config)
+__all__ = [
+    "RedshiftConfig",
+    "create_redshift_fixture",
+    "pmr_redshift_config",
+    "pmr_redshift_container",
+]
 
 
 def create_redshift_fixture(
@@ -74,47 +60,18 @@ def create_redshift_fixture(
             follows the command line flags and ini setting described in
             :func:`create_postgres_fixture`, and otherwise defaults to True.
     """
-    from pytest_mock_resources.fixture.redshift.udf import REDSHIFT_UDFS
+    with require_extra(sqlalchemy="sqlalchemy"):
+        from pytest_mock_resources.fixture.redshift.fixture import redshift_fixture
 
-    fixture_id = generate_fixture_id(enabled=template_database, name="pg")
-
-    ordered_actions = (*ordered_actions, REDSHIFT_UDFS)
-    engine_kwargs_ = engine_kwargs or {}
-
-    engine_manager_kwargs = {
-        "ordered_actions": ordered_actions,
-        "tables": tables,
-        "createdb_template": createdb_template,
-        "session": session,
-        "fixture_id": fixture_id,
-        "actions_share_transaction": actions_share_transaction,
-    }
-
-    @pytest.fixture(scope=scope)
-    def _sync(*_, pytestconfig, pmr_redshift_container, pmr_redshift_config):
-        for engine, conn in _sync_fixture(
-            pmr_redshift_config,
-            engine_manager_kwargs,
-            engine_kwargs_,
-            fixture="redshift",
-            cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
-        ):
-            sqlalchemy.register_redshift_behavior(engine)
-            with psycopg2.patch_connect(pmr_redshift_config, engine.url.database):
-                yield conn
-
-    async def _async(*_, pytestconfig, pmr_redshift_container, pmr_redshift_config):
-        fixture = _async_fixture(
-            pmr_redshift_config,
-            engine_manager_kwargs,
-            engine_kwargs_,
-            fixture="redshift",
-            cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
-        )
-        async for engine, conn in fixture:
-            sqlalchemy.register_redshift_behavior(engine.sync_engine)
-            yield conn
-
-    if async_:
-        return asyncio_fixture(_async, scope=scope)
-    return _sync
+    return redshift_fixture(
+        *ordered_actions,
+        scope=scope,
+        tables=tables,
+        session=session,
+        async_=async_,
+        createdb_template=createdb_template,
+        engine_kwargs=engine_kwargs,
+        template_database=template_database,
+        actions_share_transaction=actions_share_transaction,
+        cleanup_databases=cleanup_databases,
+    )

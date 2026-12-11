@@ -6,7 +6,7 @@ from pytest_mock_resources import (
     create_postgres_fixture,
     Rows,
 )
-from pytest_mock_resources.compat.sqlalchemy import declarative_base
+from pytest_mock_resources.sqlalchemy.compat import declarative_base
 
 Base = declarative_base()
 

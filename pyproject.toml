@@ -20,16 +20,17 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+sqlalchemy = ["sqlalchemy>1.0,!=1.4.0,!=1.4.1,!=1.4.2,!=1.4.3,!=1.4.4,!=1.4.5,!=1.4.6,!=1.4.7,!=1.4.8,!=1.4.9,!=1.4.10,!=1.4.11,!=1.4.12,!=1.4.13,!=1.4.14,!=1.4.15,!=1.4.16,!=1.4.17,!=1.4.18,!=1.4.19,!=1.4.20,!=1.4.21,!=1.4.22,!=1.4.23"]
 docker = ["python-on-whales>=0.22.0", "filelock"]
-postgres = ["psycopg2", "python-on-whales>=0.22.0", "filelock"]
-postgres-binary = ["psycopg2-binary", "python-on-whales>=0.22.0", "filelock"]
-postgres-async = ["asyncpg", "python-on-whales>=0.22.0", "filelock"]
-redshift = ["boto3", "moto", "sqlparse", "python-on-whales>=0.22.0", "filelock"]
+postgres = ["pytest-mock-resources[sqlalchemy]", "psycopg2", "python-on-whales>=0.22.0", "filelock"]
+postgres-binary = ["pytest-mock-resources[sqlalchemy]", "psycopg2-binary", "python-on-whales>=0.22.0", "filelock"]
+postgres-async = ["pytest-mock-resources[sqlalchemy]", "asyncpg", "python-on-whales>=0.22.0", "filelock"]
+redshift = ["pytest-mock-resources[sqlalchemy]", "boto3", "moto", "sqlparse", "python-on-whales>=0.22.0", "filelock"]
 mongo = ["pymongo", "python-on-whales>=0.22.0", "filelock"]
 moto = ["boto3", "python-on-whales>=0.22.0", "filelock"]
 redis = ["redis", "python-on-whales>=0.22.0", "filelock"]
-mysql = ["pymysql>=1.0", "python-on-whales>=0.22.0", "filelock"]
-mssql = ["pymssql>=2.2", "python-on-whales>=0.22.0", "filelock"]
+mysql = ["pytest-mock-resources[sqlalchemy]", "pymysql>=1.0", "python-on-whales>=0.22.0", "filelock"]
+mssql = ["pytest-mock-resources[sqlalchemy]", "pymssql>=2.2", "python-on-whales>=0.22.0", "filelock"]
 
 [project.urls]
 Repository = "https://github.com/schireson/pytest-mock-resources"
@@ -124,7 +125,9 @@ filterwarnings = [
     # Old pytest-asyncio versions (tested in CI as our minimum) use marker-style hookimpls.
     "ignore:The hookimpl .* uses old-style configuration options:pytest.PytestDeprecationWarning",
     # Old SQLAlchemy versions (tested in CI as our minimum) predate SQL Server 2025 (major version 17).
-    "ignore:Unrecognized server version info:sqlalchemy.exc.SAWarning",
+    "ignore:Unrecognized server version info",
+    # SQLAlchemy 1.3 (tested in CI as our minimum) calls this at import time, which is now when we first import it.
+    "ignore:datetime.datetime.utcfromtimestamp\\(\\) is deprecated:DeprecationWarning",
 ]
 
 [tool.coverage.run]

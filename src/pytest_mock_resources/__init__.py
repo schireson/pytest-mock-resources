@@ -1,14 +1,8 @@
-from pytest_mock_resources.container import (
-    get_container,
-    MongoConfig,
-    MotoConfig,
-    MssqlConfig,
-    MysqlConfig,
-    PostgresConfig,
-    RedisConfig,
-    RedshiftConfig,
-)
-from pytest_mock_resources.credentials import Credentials
+from importlib import import_module
+from typing import TYPE_CHECKING
+
+from pytest_mock_resources.container import get_container
+from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture import (
     create_mongo_fixture,
     create_moto_fixture,
@@ -37,13 +31,23 @@ from pytest_mock_resources.fixture import (
     S3Bucket,
     S3Object,
 )
+from pytest_mock_resources.fixture.mongo.config import MongoConfig
+from pytest_mock_resources.fixture.moto.config import MotoConfig
+from pytest_mock_resources.fixture.mssql.config import MssqlConfig
+from pytest_mock_resources.fixture.mysql.config import MysqlConfig
+from pytest_mock_resources.fixture.postgres.config import PostgresConfig
+from pytest_mock_resources.fixture.redis.config import RedisConfig
+from pytest_mock_resources.fixture.redshift.config import RedshiftConfig
 from pytest_mock_resources.hooks import (  # noqa
     pytest_addoption,
     pytest_configure,
     pytest_itemcollected,
     pytest_sessionfinish,
 )
-from pytest_mock_resources.sqlalchemy import Rows, Statements, StaticStatements
+
+if TYPE_CHECKING:
+    from pytest_mock_resources.sqlalchemy import Rows, Statements, StaticStatements
+    from pytest_mock_resources.sqlalchemy.creds import Credentials
 
 __all__ = [
     "Credentials",
@@ -85,3 +89,22 @@ __all__ = [
     "pmr_redshift_config",
     "pmr_redshift_container",
 ]
+
+# These names require `sqlalchemy`, so they're imported on first access rather than at import time.
+_SQLALCHEMY_EXPORTS = {
+    "Credentials": "pytest_mock_resources.sqlalchemy.creds",
+    "Rows": "pytest_mock_resources.sqlalchemy",
+    "Statements": "pytest_mock_resources.sqlalchemy",
+    "StaticStatements": "pytest_mock_resources.sqlalchemy",
+}
+
+
+def __getattr__(name: str):
+    module_name = _SQLALCHEMY_EXPORTS.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+    with require_extra(sqlalchemy="sqlalchemy"):
+        module = import_module(module_name)
+
+    return getattr(module, name)
