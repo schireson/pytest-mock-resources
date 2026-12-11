@@ -13,7 +13,7 @@ def pmr_redis_config():
         ... def pmr_redis_config():
         ...     return RedisConfig(image="redis:6.0")
     """
-    return RedisConfig()
+    return RedisConfig().resolve()
 
 
 @pytest.fixture(scope="session")

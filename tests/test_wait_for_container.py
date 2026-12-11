@@ -1,4 +1,6 @@
 import importlib
+from dataclasses import dataclass
+from typing import Any, ClassVar, Mapping
 from unittest import mock
 
 import pytest
@@ -27,29 +29,23 @@ if not _docker_exception_is_importable():
         allow_module_level=True,
     )
 
-from pytest_mock_resources.config import DockerContainerConfig, fallback  # noqa: E402
+from pytest_mock_resources.config import DockerContainerConfig  # noqa: E402
 from pytest_mock_resources.container import (  # noqa: E402
     ContainerCheckFailed,
     wait_for_container,
 )
 
 
+@dataclass
 class _FakeConfig(DockerContainerConfig):
     # minimal subclass so wait_for_container can introspect ports/env/name.
     name = "fake"
-    _fields = ("image", "host", "port", "ci_port", "container_args")
-    _fields_defaults = {
+    container_port = 4321
+    defaults: ClassVar[Mapping[str, Any]] = {
         "image": "some-image:latest",
         "port": 12345,
         "ci_port": None,
     }
-
-    @fallback
-    def image(self):
-        raise NotImplementedError()
-
-    def ports(self):
-        return {4321: self.port}
 
     def environment(self):
         return {"FAKE": "1"}
@@ -77,7 +73,7 @@ class Test_container_args_wiring:
             side_effect=[ContainerCheckFailed(), None],
         ):
             docker = _make_docker_client_stub()
-            wait_for_container(docker, config, retries=1, interval=0)
+            wait_for_container(docker, config.resolve(), retries=1, interval=0)
         return docker
 
     def test_empty_container_args_does_not_inject_anything(self):
@@ -141,6 +137,6 @@ def test_wait_for_container_accepts_various_shapes(container_args):
         side_effect=[ContainerCheckFailed(), None],
     ):
         docker = _make_docker_client_stub()
-        wait_for_container(docker, config, retries=1, interval=0)
+        wait_for_container(docker, config.resolve(), retries=1, interval=0)
 
     assert docker.run.call_count == 1

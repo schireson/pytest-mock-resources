@@ -13,7 +13,7 @@ def pmr_mongo_config():
         ... def pmr_mongo_config():
         ...     return MongoConfig(image="mongo:3.4", root_database="foo")
     """
-    return MongoConfig()
+    return MongoConfig().resolve()
 
 
 @pytest.fixture(scope="session")

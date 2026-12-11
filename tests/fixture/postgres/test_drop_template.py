@@ -104,7 +104,7 @@ def test_template_drop_failure_warns_with_template_name(
     fixture = _sync_fixture(unreachable_config, kwargs, {}, cleanup_databases=True)
     next(fixture)
     fixture.close()
-    unreachable_config.set("root_database", "pmr_missing_root_database")
+    unreachable_config.root_database = "pmr_missing_root_database"
 
     with pytest.warns(DatabaseDropWarning) as warning_records:
         drop_templates(unreachable_config)

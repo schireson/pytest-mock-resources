@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import json
 import pathlib
 import socket
@@ -84,7 +85,20 @@ def retry(
     raise NotImplementedError()  # pragma: no cover
 
 
+def ensure_port(config):
+    """Allocate a free port for a (resolved) config which requested a dynamic one."""
+    if config.port is None:
+        return dataclasses.replace(config, port=unused_tcp_port())
+    return config
+
+
 def get_container(pytestconfig, config, *, retries=DEFAULT_RETRIES, interval=DEFAULT_INTERVAL):
+    """Start (or find) the container described by `config`, yielding the resolved config.
+
+    The yielded config has every field (including a dynamically allocated port) filled in,
+    and is the one which should be used to connect to the container.
+    """
+    config = ensure_port(config.resolve())
     multiprocess_safe_mode = use_multiprocess_safe_mode(pytestconfig)
     docker = get_docker_client(pytestconfig)
 
@@ -139,9 +153,10 @@ def wait_for_container(
 
     The caller must provide a `check_fn` which should `raise ContainerCheckFailed` if
     it finds that the container is not yet up.
+
+    The `config` must already be resolved, and have a port.
     """
-    if config.port is None:
-        config.set("port", unused_tcp_port())
+    assert config.port is not None
 
     check_fn = config.check_fn
     run_args = (config.image,)

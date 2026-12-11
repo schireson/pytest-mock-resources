@@ -25,9 +25,9 @@ def mssql_fixture(
     }
 
     @pytest.fixture(scope=scope)
-    def _(pytestconfig, pmr_mssql_container, pmr_mssql_config):
+    def _(pytestconfig, pmr_mssql_container):
         fixture = _sync_fixture(
-            pmr_mssql_config,
+            pmr_mssql_container,
             engine_manager_kwargs,
             engine_kwargs or {},
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),

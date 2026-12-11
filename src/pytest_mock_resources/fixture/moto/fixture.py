@@ -18,8 +18,8 @@ def moto_fixture(
     validate_actions(ordered_actions, fixture="moto")
 
     @pytest.fixture(scope=scope)
-    def _fixture(pmr_moto_container, pmr_moto_config) -> Session:
-        url = endpoint_url(pmr_moto_config)
+    def _fixture(pmr_moto_container) -> Session:
+        url = endpoint_url(pmr_moto_container)
         credentials = Credentials.from_endpoint_url(url, region_name=region_name)
 
         session = Session(
