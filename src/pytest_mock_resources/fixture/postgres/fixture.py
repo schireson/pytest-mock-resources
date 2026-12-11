@@ -61,9 +61,9 @@ def postgres_fixture(
     }
 
     @pytest.fixture(scope=scope)
-    def _sync(*_, pytestconfig, pmr_postgres_container, pmr_postgres_config):
+    def _sync(*_, pytestconfig, pmr_postgres_container):
         fixture = _sync_fixture(
-            pmr_postgres_config,
+            pmr_postgres_container,
             engine_manager_kwargs,
             engine_kwargs_,
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
@@ -71,9 +71,9 @@ def postgres_fixture(
         for _, conn in fixture:
             yield conn
 
-    async def _async(*_, pytestconfig, pmr_postgres_container, pmr_postgres_config):
+    async def _async(*_, pytestconfig, pmr_postgres_container):
         fixture = _async_fixture(
-            pmr_postgres_config,
+            pmr_postgres_container,
             engine_manager_kwargs,
             engine_kwargs_,
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),

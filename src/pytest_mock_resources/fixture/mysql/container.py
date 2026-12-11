@@ -13,7 +13,7 @@ def pmr_mysql_config():
         ... def pmr_mysql_config():
         ...     return MysqlConfig(image="mysql:5.2", root_database="foo")
     """
-    return MysqlConfig()
+    return MysqlConfig().resolve()
 
 
 @pytest.fixture(scope="session")

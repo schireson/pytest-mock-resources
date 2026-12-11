@@ -13,7 +13,7 @@ def pmr_moto_config():
         ... def pmr_moto_config():
         ...     return MotoConfig(image="motoserver/moto:latest")
     """
-    return MotoConfig()
+    return MotoConfig().resolve()
 
 
 @pytest.fixture(scope="session")

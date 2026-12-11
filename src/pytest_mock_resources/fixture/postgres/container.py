@@ -22,10 +22,10 @@ def create_postgres_config_fixture(
 
     >>> @pytest.fixture(scope="session")
     ... def pmr_postgres_config():
-    ...    return PostgresConfig()
+    ...    return PostgresConfig().resolve()
     """
     if config is None:
-        config = PostgresConfig()
+        config = PostgresConfig().resolve()
 
     @pytest.fixture(scope=scope)
     def fixture():

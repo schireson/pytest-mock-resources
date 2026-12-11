@@ -15,7 +15,7 @@ def pmr_redshift_config():
         ... def pmr_redshift_config():
         ...     return RedshiftConfig(image="postgres:9.6.10", root_database="foo")
     """
-    return RedshiftConfig()
+    return RedshiftConfig().resolve()
 
 
 @pytest.fixture(scope="session")

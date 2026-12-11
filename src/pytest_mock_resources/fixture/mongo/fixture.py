@@ -37,8 +37,8 @@ class MongoCredentials(DictableCredentials):
 
 def mongo_fixture(scope="function"):
     @pytest.fixture(scope=scope)
-    def _(pmr_mongo_container, pmr_mongo_config):
-        return _create_clean_database(pmr_mongo_config)
+    def _(pmr_mongo_container):
+        return _create_clean_database(pmr_mongo_container)
 
     return _
 

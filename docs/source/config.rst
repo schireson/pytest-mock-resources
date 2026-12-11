@@ -64,6 +64,42 @@ I.e. :code:`pmr_postgres_config`, returning a :class:`PostgresConfig` type. migh
    def pmr_postgres_config():
        return PostgresConfig(image='postgres:11.0.0')
 
+Version
+~~~~~~~
+
+Each docker-based resource's default image is built from a :code:`version` (i.e. the image tag), so
+to use a different version of a resource you need only specify that, rather than the whole image:
+
+.. code-block:: python
+   :caption: conftest.py
+
+   import pytest
+   from pytest_mock_resources import PostgresConfig
+
+   @pytest.fixture(scope='session')
+   def pmr_postgres_config():
+       return PostgresConfig(version='16')
+
+The same can be done without code (or for all of your projects), by way of the
+:code:`PMR_<RESOURCE>_VERSION` environment variable, i.e. :code:`PMR_POSTGRES_VERSION=16`.
+
+An explicitly specified :code:`image` always takes precedence over the :code:`version`.
+
+Resolved Configuration
+~~~~~~~~~~~~~~~~~~~~~~
+
+The options you leave unspecified are filled in with defaults (and any :code:`PMR_<RESOURCE>_<OPTION>`
+environment variables) when the config is *resolved*. The :code:`pmr_<resource>_container` fixture
+yields the resolved config (including, if you specified :code:`port=None`, the dynamically chosen
+port), which is what you should use to connect to the resource yourself. A config you constructed
+yourself can also be resolved explicitly with :code:`.resolve()`, which returns a new config.
+
+.. code-block:: python
+
+   @pytest.fixture
+   def my_client(pmr_postgres_container):
+       return connect(host=pmr_postgres_container.host, port=pmr_postgres_container.port)
+
 Default Configuration
 ~~~~~~~~~~~~~~~~~~~~~
 

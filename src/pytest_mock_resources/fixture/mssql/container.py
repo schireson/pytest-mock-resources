@@ -13,7 +13,7 @@ def pmr_mssql_config():
         ... def pmr_mssql_config():
         ...     return MssqlConfig(image="mcr.microsoft.com/mssql/server:2019-latest")
     """
-    return MssqlConfig()
+    return MssqlConfig().resolve()
 
 
 @pytest.fixture(scope="session")

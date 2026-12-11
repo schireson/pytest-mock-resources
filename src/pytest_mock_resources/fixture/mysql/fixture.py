@@ -16,10 +16,10 @@ def mysql_fixture(
     engine_kwargs=None,
 ):
     @pytest.fixture(scope=scope)
-    def _(pmr_mysql_container, pmr_mysql_config):
-        database_name = _create_clean_database(pmr_mysql_config)
+    def _(pmr_mysql_container):
+        database_name = _create_clean_database(pmr_mysql_container)
         engine = get_sqlalchemy_engine(
-            pmr_mysql_config,
+            pmr_mysql_container,
             database_name,
             **(engine_kwargs or {}),
         )
