@@ -1,6 +1,7 @@
 from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture.mssql.config import MssqlConfig
 from pytest_mock_resources.fixture.mssql.container import (
+    mssql_config_fixture,
     pmr_mssql_config,
     pmr_mssql_container,
 )
@@ -8,6 +9,7 @@ from pytest_mock_resources.fixture.mssql.container import (
 __all__ = [
     "MssqlConfig",
     "create_mssql_fixture",
+    "mssql_config_fixture",
     "pmr_mssql_config",
     "pmr_mssql_container",
 ]

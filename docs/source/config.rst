@@ -64,6 +64,24 @@ I.e. :code:`pmr_postgres_config`, returning a :class:`PostgresConfig` type. migh
    def pmr_postgres_config():
        return PostgresConfig(image='postgres:11.0.0')
 
+Fixture factories
+~~~~~~~~~~~~~~~~~
+
+When the config is entirely static, the fixture can instead be produced by the
+:code:`<resource>_config_fixture` factory, which takes the config's options as keyword
+arguments (and, optionally, the fixture :code:`scope`, which defaults to :code:`"session"`):
+
+.. code-block:: python
+   :caption: conftest.py
+
+   from pytest_mock_resources import postgres_config_fixture
+
+   pmr_postgres_config = postgres_config_fixture(version='16')
+
+This is equivalent to the :code:`pmr_postgres_config` fixture definition above, except that the
+factory returns the *resolved* config (see `Resolved Configuration`_). An existing config instance can
+also be given as the first argument, with any keyword arguments applied on top of it.
+
 Version
 ~~~~~~~
 

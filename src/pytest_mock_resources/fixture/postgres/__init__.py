@@ -6,10 +6,12 @@ from pytest_mock_resources.fixture.postgres.container import (
     create_postgres_container_fixture,
     pmr_postgres_config,
     pmr_postgres_container,
+    postgres_config_fixture,
 )
 
 __all__ = [
     "PostgresConfig",
+    "postgres_config_fixture",
     "create_postgres_config_fixture",
     "create_postgres_container_fixture",
     "create_postgres_fixture",

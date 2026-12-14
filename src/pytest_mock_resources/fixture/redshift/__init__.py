@@ -3,11 +3,13 @@ from pytest_mock_resources.fixture.redshift.config import RedshiftConfig
 from pytest_mock_resources.fixture.redshift.container import (
     pmr_redshift_config,
     pmr_redshift_container,
+    redshift_config_fixture,
 )
 
 __all__ = [
     "RedshiftConfig",
     "create_redshift_fixture",
+    "redshift_config_fixture",
     "pmr_redshift_config",
     "pmr_redshift_container",
 ]

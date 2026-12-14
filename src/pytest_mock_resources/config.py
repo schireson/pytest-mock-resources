@@ -83,6 +83,9 @@ class DockerContainerConfig:
 
     The `version` is the tag of the resource's default image, and so it only has an effect when
     the `image` is not itself specified.
+
+    Subclasses which add a secret field (i.e. a password) should declare it with
+    `field(repr=False)`, as the built-in configs do, because the `repr` may end up in logs/messages.
     """
 
     name: ClassVar[str]

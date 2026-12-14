@@ -1,10 +1,15 @@
 from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture.mongo.config import MongoConfig
-from pytest_mock_resources.fixture.mongo.container import pmr_mongo_config, pmr_mongo_container
+from pytest_mock_resources.fixture.mongo.container import (
+    mongo_config_fixture,
+    pmr_mongo_config,
+    pmr_mongo_container,
+)
 
 __all__ = [
     "MongoConfig",
     "create_mongo_fixture",
+    "mongo_config_fixture",
     "pmr_mongo_config",
     "pmr_mongo_container",
 ]

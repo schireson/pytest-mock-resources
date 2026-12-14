@@ -98,7 +98,7 @@ def get_container(pytestconfig, config, *, retries=DEFAULT_RETRIES, interval=DEF
     The yielded config has every field (including a dynamically allocated port) filled in,
     and is the one which should be used to connect to the container.
     """
-    config = ensure_port(config.resolve())
+    config = config.resolve()
     multiprocess_safe_mode = use_multiprocess_safe_mode(pytestconfig)
     docker = get_docker_client(pytestconfig)
 
@@ -119,6 +119,10 @@ def get_container(pytestconfig, config, *, retries=DEFAULT_RETRIES, interval=DEF
             fn = root_tmp_dir / f"pmr_create_container_{config.port}.lock"
             # wait for the container one process at a time
             with FileLock(str(fn)):
+                # The port is allocated within the lock, so that workers don't claim the same
+                # unused port. With a dynamic (`None`) port the lock is keyed on `None`, so workers
+                # merely start their containers one at a time; each still gets its own container.
+                config = ensure_port(config)
                 container = wait_for_container(
                     docker,
                     config,
@@ -129,6 +133,7 @@ def get_container(pytestconfig, config, *, retries=DEFAULT_RETRIES, interval=DEF
                 record_container_creation(pytestconfig, container)
 
         else:
+            config = ensure_port(config)
             container = wait_for_container(
                 docker,
                 config,

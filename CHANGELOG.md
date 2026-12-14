@@ -1,5 +1,115 @@
 # Changelog
 
+## 3.0
+
+### 3.0.0
+* refactor: Configs (`PostgresConfig`, `RedisConfig`, etc) are now dataclasses, which are resolved explicitly rather than lazily.
+* feat: Add `version` to each docker-based config (and `PMR_<RESOURCE>_VERSION`), to select the tag of the default image.
+* feat: Add `<resource>_config_fixture` factories (`postgres_config_fixture`, `redis_config_fixture`, etc).
+  `create_postgres_config_fixture` is retained as an alias of `postgres_config_fixture`.
+* feat: `pmr_<resource>_container` now yields the fully resolved config, including a dynamically chosen `port=None` port.
+
+#### Upgrading to 3.0
+
+Some of the overarching goals of 3.0 are:
+1. Simplify most of the end-user usage to reduce requisite lines of boilerplate fixture construction.
+1. Only require dependencies required of the selected fixtures.
+1. Avoid monkeypatching yielded resource's engines.
+1. Shorten names of the fixture factories across the board.
+1. Decouple PMR from the version choice of the resource.
+1. Clean up support for old versions of python, old dependencies.
+1. Make declaration of external resources possible/ergonomic.
+
+##### **Removal of "pmr_credentials" attribute from the yielded fixture.**
+
+Some fixtures's clients do not allow monkeypatching on a `pmr_credentials` attribute, and it did not
+play well with typing anyway. It has historically just been a convenience feature bolted on
+after it became required of certain other features.
+
+If today you rely on a fixture's `pmr_credentials` like so
+
+```python
+pg = create_postgres_fixture()
+
+def test_create_engine(pg):
+    engine = create_engine(pg.pmr_credentials.as_sqlalchemy_url())
+    ...
+```
+
+You should instead use the "companion" credential fixture:
+
+```python
+pg = create_postgres_fixture()
+
+def test_create_engine(pg, pg_credentials: Credentials):
+    engine = create_engine(pg_credentials.as_sqlalchemy_url())
+    ...
+```
+
+You may optionally choose to import and type the actual credential object for type safety/hinting,
+but the credential fixture should resolve directly to the same credential object as before, except
+in that it exists independently of the resource's yielded engine.
+
+##### **Read connection details from `pmr_<resource>_container`, not from your own `pmr_<resource>_config`.**
+
+This is the change most likely to affect you. If you override a config fixture, and another fixture reads
+connection details from that config, the unspecified fields are now `UNSET` rather than their defaults:
+
+```python
+@pytest.fixture(scope="session")
+def pmr_redis_config():
+    return RedisConfig(image="valkey/valkey:9", port=6381)
+
+@pytest.fixture(scope="session")
+def admin_client(pmr_redis_container, pmr_redis_config):
+    # Before: pmr_redis_config.host == "localhost". Now: UNSET.
+    return redis.Redis(host=pmr_redis_config.host, port=pmr_redis_config.port)
+```
+
+Instead, use the resolved config which the container fixture yields:
+
+```python
+@pytest.fixture(scope="session")
+def admin_client(pmr_redis_container):
+    return redis.Redis(host=pmr_redis_container.host, port=pmr_redis_container.port)
+```
+
+Note the prior behavior was already not an option/broken if you opted into `port=None` or other
+behaviors where the config itself would not directly translate into the connection details of the
+fixture.
+
+You **may** opt to return a "resolved" config like `<foo>Config.resolve()`, which would more closely
+resemble how it worked before, but ultimately swapping `pmr_<fixture>_config` for `pmr_<fixture>_container`
+is a more robust choice.
+
+#### **Changes to how <resource>Config objects are constructed.**
+
+Previously config objects were very dynamic and performed no validation on their inputs. They were
+also complex to author and mutable. Now they are simple immutable dataclasses.
+
+1. Their inputs are validated: `PostgresConfig(not_a_field=1)` used to be silently ignored.
+   Remove (or fix the spelling of) any such arguments.
+
+1. `fallback`, and the config `.get(...)`, `.set(...)` and `.has(...)` methods are removed.
+
+1. Before most fields were dynamic and/or complicated decorated properies. Now they are ordinary
+   attributes. Read them with `config.root_database`, and mutations to them will have no effect
+   on PMR internals.
+
+1. Default config fixtures are resolved when requested.
+
+   `pmr_<resource>_config` is now produced by `<resource>_config_fixture()`, which resolves the
+   config when the fixture is requested (so `PMR_*` environment variables set before then are observed).
+
+1. Choosing a different version of a resource.
+
+   You no longer need to spell out the whole image just to change the tag. Specify `version` (or set
+   `PMR_<RESOURCE>_VERSION`); an explicit `image` still takes precedence.
+
+1. If you defined a custom `DockerContainerConfig` subclass, it must now be a `@dataclass`. The shape has
+   wildly changed, but looking at the existing examples it should be much simpler overall. I'm only aware
+   of one externally defined config, so the breakage here **should** hopefully be minimal.
+
 ## 2.16
 
 ### 2.16.0

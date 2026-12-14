@@ -1,9 +1,14 @@
+import dataclasses
 import uuid
 import warnings
-from typing import Union
+from typing import Any, Callable, Optional, TypeVar, Union
 
 import pytest
 from typing_extensions import Literal
+
+from pytest_mock_resources.config import DockerContainerConfig
+
+C = TypeVar("C", bound=DockerContainerConfig)
 
 
 class DatabaseDropWarning(UserWarning):
@@ -43,3 +48,27 @@ Scope = Union[
     Literal["class"],
     Literal["function"],
 ]
+
+
+def config_fixture(
+    config_cls: Callable[..., C],
+    config: Optional[C] = None,
+    *,
+    scope: Scope = "session",
+    **config_kwargs: Any,
+):
+    """Produce a fixture which resolves a statically constructed `config_cls` instance.
+
+    When a base `config` is given, the `config_kwargs` are applied on top of it.
+    The config is constructed eagerly, so invalid arguments fail at definition time.
+    """
+    if config is None:
+        config = config_cls(**config_kwargs)
+    elif config_kwargs:
+        config = dataclasses.replace(config, **config_kwargs)
+
+    @pytest.fixture(scope=scope)
+    def fixture() -> C:
+        return config.resolve()
+
+    return fixture
