@@ -44,7 +44,7 @@ def test_import_and_non_sqlalchemy_resources():
         from pytest_mock_resources import (
             create_mongo_fixture,
             create_moto_fixture,
-            create_postgres_config_fixture,
+            postgres_config_fixture,
             create_postgres_container_fixture,
             create_redis_fixture,
             MongoConfig,
@@ -57,9 +57,9 @@ def test_import_and_non_sqlalchemy_resources():
         create_mongo_fixture()
         create_redis_fixture()
         create_moto_fixture()
-        create_postgres_config_fixture(PostgresConfig())
+        postgres_config_fixture(version="16")
         create_postgres_container_fixture()
-        assert PostgresConfig().host == "localhost"
+        assert PostgresConfig(port=1234).resolve().port == 1234
 
         assert "sqlalchemy" not in sys.modules
         """,

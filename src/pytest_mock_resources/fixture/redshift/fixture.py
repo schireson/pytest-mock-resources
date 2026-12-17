@@ -34,21 +34,21 @@ def redshift_fixture(
     }
 
     @pytest.fixture(scope=scope)
-    def _sync(*_, pytestconfig, pmr_redshift_container, pmr_redshift_config):
+    def _sync(*_, pytestconfig, pmr_redshift_container):
         for engine, conn in _sync_fixture(
-            pmr_redshift_config,
+            pmr_redshift_container,
             engine_manager_kwargs,
             engine_kwargs_,
             fixture="redshift",
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
         ):
             sqlalchemy.register_redshift_behavior(engine)
-            with psycopg2.patch_connect(pmr_redshift_config, engine.url.database):
+            with psycopg2.patch_connect(pmr_redshift_container, engine.url.database):
                 yield conn
 
-    async def _async(*_, pytestconfig, pmr_redshift_container, pmr_redshift_config):
+    async def _async(*_, pytestconfig, pmr_redshift_container):
         fixture = _async_fixture(
-            pmr_redshift_config,
+            pmr_redshift_container,
             engine_manager_kwargs,
             engine_kwargs_,
             fixture="redshift",

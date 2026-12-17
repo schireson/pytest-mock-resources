@@ -1,6 +1,7 @@
 from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture.mysql.config import MysqlConfig
 from pytest_mock_resources.fixture.mysql.container import (
+    mysql_config_fixture,
     pmr_mysql_config,
     pmr_mysql_container,
 )
@@ -8,6 +9,7 @@ from pytest_mock_resources.fixture.mysql.container import (
 __all__ = [
     "MysqlConfig",
     "create_mysql_fixture",
+    "mysql_config_fixture",
     "pmr_mysql_config",
     "pmr_mysql_container",
 ]

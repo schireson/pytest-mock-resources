@@ -1,10 +1,15 @@
 from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture.redis.config import RedisConfig
-from pytest_mock_resources.fixture.redis.container import pmr_redis_config, pmr_redis_container
+from pytest_mock_resources.fixture.redis.container import (
+    pmr_redis_config,
+    pmr_redis_container,
+    redis_config_fixture,
+)
 
 __all__ = [
     "RedisConfig",
     "create_redis_fixture",
+    "redis_config_fixture",
     "pmr_redis_config",
     "pmr_redis_container",
 ]

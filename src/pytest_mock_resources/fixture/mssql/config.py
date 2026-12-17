@@ -1,16 +1,20 @@
-from typing import ClassVar, Iterable
+from dataclasses import dataclass, field
+from typing import Any, ClassVar, Mapping, Optional
 
-from pytest_mock_resources.config import DockerContainerConfig, fallback
+from pytest_mock_resources.config import DockerContainerConfig, UNSET
 from pytest_mock_resources.container import ContainerCheckFailed
 from pytest_mock_resources.extras import require_extra
 
 
+@dataclass
 class MssqlConfig(DockerContainerConfig):
     """Define the configuration object for SQL Server.
 
     Args:
         image (str): The docker image:tag specifier to use for SQL Server containers.
-            Defaults to :code:`"mcr.microsoft.com/mssql/server:2025-latest"`.
+            Defaults to the image of the given :code:`version`.
+        version (str): The tag of the default image to use (when :code:`image` is not specified).
+            Defaults to :code:`"2025-latest"`.
         host (str): The hostname under which a mounted port will be available.
             Defaults to :code:`"localhost"`.
         port (int): The port to bind the container to.
@@ -30,18 +34,10 @@ class MssqlConfig(DockerContainerConfig):
     """
 
     name = "mssql"
-    _fields: ClassVar[Iterable] = {
-        "image",
-        "host",
-        "port",
-        "ci_port",
-        "username",
-        "password",
-        "root_database",
-        "container_args",
-    }
-    _fields_defaults: ClassVar[dict] = {
-        "image": "mcr.microsoft.com/mssql/server:2025-latest",
+    container_port = 1433
+    image_template = "mcr.microsoft.com/mssql/server:{version}"
+    defaults: ClassVar[Mapping[str, Any]] = {
+        "version": "2025-latest",
         "port": 1533,
         "ci_port": 1433,
         "username": "sa",
@@ -49,20 +45,9 @@ class MssqlConfig(DockerContainerConfig):
         "root_database": "master",
     }
 
-    @fallback
-    def username(self):
-        raise NotImplementedError()
-
-    @fallback
-    def password(self):
-        raise NotImplementedError()
-
-    @fallback
-    def root_database(self):
-        raise NotImplementedError()
-
-    def ports(self):
-        return {1433: self.port}
+    username: Optional[str] = UNSET
+    password: Optional[str] = field(default=UNSET, repr=False)
+    root_database: Optional[str] = UNSET
 
     def environment(self):
         return {

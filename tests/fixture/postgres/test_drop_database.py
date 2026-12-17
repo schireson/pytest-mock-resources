@@ -111,7 +111,7 @@ def test_drop_failure_warns_with_database_name(pmr_postgres_container, pmr_postg
     fixture = _sync_fixture(unreachable_config, MANAGER_KWARGS, {}, cleanup_databases=True)
     engine, _ = next(fixture)
     database_name = engine.url.database
-    unreachable_config.set("root_database", "pmr_missing_root_database")
+    unreachable_config.root_database = "pmr_missing_root_database"
 
     with pytest.warns(DatabaseDropWarning) as warning_records:
         fixture.close()

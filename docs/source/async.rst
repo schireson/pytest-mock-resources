@@ -4,8 +4,9 @@ Async
 In general, pytest-mock-resources >=2.0 is required for async support and will naturally require
 python >= 36.
 
-Async is easily supportable **outside** pytest-mock-resources, by simply using the `pmr_<resource>_config`
-fixture for the given resource to get a handle on the requisite configuration required to produce a client yourself.
+Async is easily supportable **outside** pytest-mock-resources, by simply using the `pmr_<resource>_container`
+fixture for the given resource to get a handle on the (fully resolved) configuration required to produce a client
+yourself.
 
 For example:
 
@@ -15,9 +16,9 @@ For example:
    from sqlalchemy.ext.asyncio import create_async_engine
 
    @pytest.fixture
-   def async_pg(pmr_postgres_config):
+   def async_pg(pmr_postgres_container):
        # or `URL.create` in sqlalchemy 1.4+
-       create_async_engine(URL(host=pmr_postgres_config.host, database=pmr_postgres_config.database, ...))
+       create_async_engine(URL(host=pmr_postgres_container.host, database=pmr_postgres_container.root_database, ...))
 
 
 However, we're happy to support default/built-in async client implementations where applicable.

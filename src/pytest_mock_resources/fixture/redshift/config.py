@@ -1,5 +1,3 @@
-from typing import ClassVar, Iterable
-
 from pytest_mock_resources.fixture.postgres.config import PostgresConfig
 
 
@@ -8,7 +6,9 @@ class RedshiftConfig(PostgresConfig):
 
     Args:
         image (str): The docker image:tag specifier to use for Redshift containers.
-            Defaults to :code:`"postgres:9.6.10-alpine"`.
+            Defaults to the image of the given :code:`version`.
+        version (str): The tag of the default image to use (when :code:`image` is not specified).
+            Defaults to :code:`"9.6.10-alpine"`.
         host (str): The hostname under which a mounted port will be available.
             Defaults to :code:`"localhost"`.
         port (int): The port to bind the container to.
@@ -32,23 +32,3 @@ class RedshiftConfig(PostgresConfig):
     """
 
     name = "redshift"
-    _fields: ClassVar[Iterable] = {
-        "image",
-        "host",
-        "port",
-        "ci_port",
-        "username",
-        "password",
-        "root_database",
-        "drivername",
-        "container_args",
-    }
-    _fields_defaults: ClassVar[dict] = {
-        "image": "postgres:9.6.10-alpine",
-        "port": 5532,
-        "ci_port": 5432,
-        "username": "user",
-        "password": "password",
-        "root_database": "dev",
-        "drivername": None,
-    }

@@ -73,7 +73,7 @@ def create_parser():
 
 def execute(fixture: str, pytestconfig: StubPytestConfig, start=True, stop=False):
     config_cls = DockerContainerConfig.subclasses[fixture]
-    config = config_cls()
+    config = config_cls().resolve()
 
     if start:
         for _ in get_container(pytestconfig, config):

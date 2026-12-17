@@ -3,7 +3,11 @@ from __future__ import annotations
 from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture.base import Scope
 from pytest_mock_resources.fixture.moto.action import MotoAction, S3Bucket, S3Object
-from pytest_mock_resources.fixture.moto.container import pmr_moto_config, pmr_moto_container
+from pytest_mock_resources.fixture.moto.container import (
+    moto_config_fixture,
+    pmr_moto_config,
+    pmr_moto_container,
+)
 from pytest_mock_resources.fixture.moto.types import Credentials, Session
 
 __all__ = [
@@ -13,6 +17,7 @@ __all__ = [
     "S3Object",
     "Session",
     "create_moto_fixture",
+    "moto_config_fixture",
     "pmr_moto_config",
     "pmr_moto_container",
 ]

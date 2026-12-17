@@ -37,7 +37,7 @@ class RedisCredentials(DictableCredentials):
 
 def redis_fixture(scope="function", decode_responses: bool = False):
     @pytest.fixture(scope=scope)
-    def _(request, pmr_redis_container, pmr_redis_config):
+    def _(request, pmr_redis_container):
         database_number = 0
         if hasattr(request.config, "workerinput"):
             worker_input = request.config.workerinput
@@ -50,16 +50,16 @@ def redis_fixture(scope="function", decode_responses: bool = False):
             )
 
         db = redis.Redis(
-            host=pmr_redis_config.host,
-            port=pmr_redis_config.port,
+            host=pmr_redis_container.host,
+            port=pmr_redis_container.port,
             db=database_number,
-            decode_responses=decode_responses or pmr_redis_config.decode_responses,
+            decode_responses=decode_responses or pmr_redis_container.decode_responses,
         )
         db.flushdb()
 
         db.pmr_credentials = RedisCredentials(
-            host=pmr_redis_config.host,
-            port=pmr_redis_config.port,
+            host=pmr_redis_container.host,
+            port=pmr_redis_container.port,
             database=database_number,
             username=None,
             password=None,

@@ -1,16 +1,20 @@
-from typing import ClassVar, Iterable
+from dataclasses import dataclass
+from typing import Any, ClassVar, Mapping, Optional
 
-from pytest_mock_resources.config import DockerContainerConfig, fallback
+from pytest_mock_resources.config import DockerContainerConfig, UNSET
 from pytest_mock_resources.container import ContainerCheckFailed
 from pytest_mock_resources.extras import require_extra
 
 
+@dataclass
 class MongoConfig(DockerContainerConfig):
     """Define the configuration object for mongo.
 
     Args:
         image (str): The docker image:tag specifier to use for mongo containers.
-            Defaults to :code:`"mongo:3.6"`.
+            Defaults to the image of the given :code:`version`.
+        version (str): The tag of the default image to use (when :code:`image` is not specified).
+            Defaults to :code:`"3.6"`.
         host (str): The hostname under which a mounted port will be available.
             Defaults to :code:`"localhost"`.
         port (int): The port to bind the container to.
@@ -28,28 +32,17 @@ class MongoConfig(DockerContainerConfig):
     """
 
     name = "mongo"
+    container_port = 27017
+    image_template = "mongo:{version}"
 
-    _fields: ClassVar[Iterable] = {
-        "image",
-        "host",
-        "port",
-        "ci_port",
-        "root_database",
-        "container_args",
-    }
-    _fields_defaults: ClassVar[dict] = {
-        "image": "mongo:3.6",
+    defaults: ClassVar[Mapping[str, Any]] = {
+        "version": "3.6",
         "port": 28017,
         "ci_port": 27017,
         "root_database": "dev-mongo",
     }
 
-    @fallback
-    def root_database(self):
-        raise NotImplementedError()
-
-    def ports(self):
-        return {27017: self.port}
+    root_database: Optional[str] = UNSET
 
     def check_fn(self):
         with require_extra(pymongo="mongo"):

@@ -27,7 +27,7 @@ def test_mssql_container_accepts_queries_on_its_root_database(pmr_mssql_containe
 
 def test_mssql_config_in_ci_uses_sql_servers_standard_port():
     with mock.patch.dict("os.environ", {"CI": "true"}, clear=True):
-        config = MssqlConfig()
+        config = MssqlConfig().resolve()
 
         assert config.port == 1433
 
