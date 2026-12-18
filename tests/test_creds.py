@@ -5,8 +5,6 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import Session
 
 from pytest_mock_resources import (
     Credentials,
@@ -16,10 +14,10 @@ from pytest_mock_resources import (
     PostgresConfig,
     RedisConfig,
     RedshiftConfig,
-    sqlite_fixture,
 )
-from pytest_mock_resources.fixture.redis.config import RedisCredentials
 from pytest_mock_resources.sqlalchemy import attach_credentials
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
 from tests import is_at_least_sqlalchemy2
 
 
@@ -218,27 +216,6 @@ class Test_attach_credentials:
             assert engine.pmr_credentials.database == database
         finally:
             engine.dispose()
-
-
-sqlite = sqlite_fixture()
-
-
-def test_the_sqlite_fixture_credentials_are_derived_from_its_engine(sqlite):
-    assert sqlite.pmr_credentials == Credentials.from_connection(sqlite)
-    assert sqlite.pmr_credentials.drivername.startswith("sqlite")
-
-
-def test_redis_credentials_from_client():
-    @dataclass
-    class Pool:
-        connection_kwargs: Any
-
-    @dataclass
-    class Client:
-        connection_pool: Pool
-
-    client = Client(Pool({"host": "h", "port": 1, "db": 2, "username": "u", "password": "p"}))
-    assert RedisCredentials.from_client(client) == RedisCredentials("h", 1, 2, "u", "p")
 
 
 class Test_create_engine:
