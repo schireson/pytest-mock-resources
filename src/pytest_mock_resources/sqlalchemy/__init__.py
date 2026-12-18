@@ -302,7 +302,9 @@ def bifurcate_actions(ordered_actions):
 
 
 def identify_matching_tables(metadata, table_specifier):
-    if isinstance(table_specifier, sa_compat.DeclarativeMeta):
+    if isinstance(table_specifier, type) and isinstance(
+        getattr(table_specifier, "__table__", None), Table
+    ):
         return [table_specifier.__table__]
 
     if isinstance(table_specifier, Table):

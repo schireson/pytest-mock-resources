@@ -1,43 +1,104 @@
 Pytest Mock Resources
 =====================
 
+Test code which talks to real databases and services, without mocking them and without
+maintaining them. ``pytest-mock-resources`` manages the lifecycle of Docker containers (or, for
+SQLite, in-memory databases) and hands each test its own isolated database, client, or fake AWS
+account, through pytest fixtures.
+
+.. literalinclude:: /../../tests/docs/quickstart/test_quickstart.py
+   :language: python
+
+A query is only truly tested when it is **executed**, and that is what these fixtures make cheap.
+Each test gets a brand new database, which has already been populated with your tables and data.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Resource
+     - Fixture
+     - Docker
+   * - :doc:`Postgres <fixtures/postgres>`
+     - ``postgres_fixture``
+     - Yes
+   * - :doc:`Redshift <fixtures/redshift>`
+     - ``redshift_fixture``
+     - Yes
+   * - :doc:`MySQL <fixtures/mysql>`
+     - ``mysql_fixture``
+     - Yes
+   * - :doc:`SQL Server <fixtures/mssql>`
+     - ``mssql_fixture``
+     - Yes
+   * - :doc:`SQLite <fixtures/sqlite>`
+     - ``sqlite_fixture``
+     - No
+   * - :doc:`MongoDB <fixtures/mongo>`
+     - ``mongo_fixture``
+     - Yes
+   * - :doc:`Redis <fixtures/redis>`
+     - ``redis_fixture``
+     - Yes
+   * - :doc:`Moto (AWS) <fixtures/moto>`
+     - ``moto_fixture``
+     - Yes
+
+New here? Start with :doc:`getting-started/installation` and :doc:`getting-started/quickstart`.
+
+.. note::
+
+   Every code example in this documentation is a real, self-contained test which is run in this
+   project's own test suite, under ``tests/docs``.
+
 .. toctree::
    :hidden:
+   :caption: Getting started
 
-   Fixtures <fixtures>
-   Asyncio <async>
-   Fixture Configuration <config>
-   CLI (Startup Lag) <cli>
-   CI Support <ci>
-   Docker/Podman/Nerdctl <docker_client>
-   Database Cleanup <cleanup_databases>
-   API <api>
-   Contributing <contributing>
-   genindex
-   modindex
+   getting-started/installation
+   getting-started/quickstart
 
-Docker
-------
+.. toctree::
+   :hidden:
+   :caption: Fixtures
 
-In order to run tests which interact with **most** fixture types (sqlite being an example of one
-such exception). Docker needs to be available and running:
+   fixtures/index
+   fixtures/postgres
+   fixtures/redshift
+   fixtures/mysql
+   fixtures/mssql
+   fixtures/sqlite
+   fixtures/mongo
+   fixtures/redis
+   fixtures/moto
 
-Make sure you have docker installed:
+.. toctree::
+   :hidden:
+   :caption: Guides
 
-* MacOs_
-* Nix_
-* Windows_
+   guides/seeding
+   guides/own-connections
+   guides/isolation
+   guides/parallel
 
+.. toctree::
+   :hidden:
+   :caption: Configuration
 
-Once you have docker installed, :code:`pytest` will automatically up and down any necessary docker
-containers so you don't have to, by default all containers will be spun up/down per :code:`pytest`
-invocation.
+   configuration/index
+   configuration/cleanup
+   configuration/reference
 
+.. toctree::
+   :hidden:
+   :caption: Operations
 
-.. include:: ../../README.md
-   :parser: myst_parser.sphinx_
+   ci
+   container-startup-latency
 
+.. toctree::
+   :hidden:
+   :caption: Reference
 
-.. _MacOs: https://docs.docker.com/docker-for-mac/install/
-.. _Nix: https://docs.docker.com/install/
-.. _Windows: https://docs.docker.com/docker-for-windows/install/
+   api
+   changelog
+   contributing

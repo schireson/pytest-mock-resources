@@ -1,6 +1,6 @@
 [project]
 name = "pytest-mock-resources"
-version = "3.0.0"
+version = "3.0.0a1"
 description = "A pytest plugin for easily instantiating reproducible mock resources."
 authors = [
     { name = "Omar Khan", email = "oakhan3@gmail.com" },
@@ -27,7 +27,7 @@ docker = ["python-on-whales>=0.22.0", "filelock"]
 postgres = ["pytest-mock-resources[sqlalchemy]", "psycopg2", "python-on-whales>=0.22.0", "filelock"]
 postgres-binary = ["pytest-mock-resources[sqlalchemy]", "psycopg2-binary", "python-on-whales>=0.22.0", "filelock"]
 postgres-async = ["pytest-mock-resources[sqlalchemy]", "asyncpg", "greenlet!=0.4.17", "python-on-whales>=0.22.0", "filelock"]
-redshift = ["pytest-mock-resources[sqlalchemy]", "boto3", "moto", "sqlparse", "python-on-whales>=0.22.0", "filelock"]
+redshift = ["pytest-mock-resources[sqlalchemy]", "boto3", "moto", "sqlglot", "python-on-whales>=0.22.0", "filelock"]
 mongo = ["pymongo", "python-on-whales>=0.22.0", "filelock"]
 moto = ["boto3", "python-on-whales>=0.22.0", "filelock"]
 redis = ["redis", "python-on-whales>=0.22.0", "filelock"]

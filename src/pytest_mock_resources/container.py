@@ -11,7 +11,7 @@ from typing import Awaitable, Callable, TYPE_CHECKING, TypeVar
 
 from pytest_mock_resources.hooks import (
     get_docker_client,
-    get_pytest_flag,
+    use_cleanup_container,
     use_multiprocess_safe_mode,
 )
 from pytest_mock_resources.templates import drop_templates
@@ -146,7 +146,7 @@ def get_container(pytestconfig, config, *, retries=DEFAULT_RETRIES, interval=DEF
         try:
             drop_templates(config)
         finally:
-            cleanup_container = get_pytest_flag(pytestconfig, "pmr_cleanup_container", default=True)
+            cleanup_container = use_cleanup_container(pytestconfig)
             if cleanup_container and container and not multiprocess_safe_mode:
                 container.kill()
 

@@ -1,24 +1,43 @@
 API
 ===
 
-Fixture Functions
+Fixture functions
 -----------------
 
 .. automodule:: pytest_mock_resources
     :noindex:
-    :members: mongo_fixture, mssql_fixture, mysql_fixture, postgres_fixture, redis_fixture, redshift_fixture, sqlite_fixture
+    :members: postgres_fixture, redshift_fixture, mysql_fixture, mssql_fixture, sqlite_fixture, mongo_fixture, redis_fixture, moto_fixture
 
+Actions
+-------
 
 .. automodule:: pytest_mock_resources.sqlalchemy
     :noindex:
     :members: Rows, Statements, StaticStatements
 
+.. automodule:: pytest_mock_resources
+    :noindex:
+    :members: S3Bucket, S3Object
+
+Credentials
+-----------
+
 .. automodule:: pytest_mock_resources.creds
     :members: Credentials
 
-Fixture Config
---------------
+Config
+------
 
 .. automodule:: pytest_mock_resources
     :noindex:
-    :members: pmr_mongo_config, pmr_mssql_config, pmr_mysql_config, pmr_postgres_config, pmr_redis_config, MongoConfig, MssqlConfig, MysqlConfig, PostgresConfig, RedisConfig
+    :members: PostgresConfig, RedshiftConfig, MysqlConfig, MssqlConfig, MongoConfig, RedisConfig, MotoConfig
+
+Config and container fixtures
+-----------------------------
+
+Each resource defines a ``pmr_<resource>_config`` and ``pmr_<resource>_container`` fixture, and a
+``<resource>_config_fixture`` factory. See :doc:`configuration/index`.
+
+.. automodule:: pytest_mock_resources
+    :noindex:
+    :members: postgres_config_fixture, postgres_container_fixture, redshift_config_fixture, mysql_config_fixture, mssql_config_fixture, mongo_config_fixture, redis_config_fixture, moto_config_fixture
