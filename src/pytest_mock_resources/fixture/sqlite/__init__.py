@@ -1,9 +1,9 @@
 from pytest_mock_resources.extras import require_extra
 
-__all__ = ["create_sqlite_fixture"]
+__all__ = ["sqlite_fixture", "create_sqlite_fixture"]
 
 
-def create_sqlite_fixture(
+def sqlite_fixture(
     *ordered_actions,
     scope="function",
     tables=None,
@@ -29,9 +29,9 @@ def create_sqlite_fixture(
             enough to stand in for it for testing.
     """
     with require_extra(sqlalchemy="sqlalchemy"):
-        from pytest_mock_resources.fixture.sqlite.fixture import sqlite_fixture
+        from pytest_mock_resources.fixture.sqlite.fixture import sqlite_fixture as impl
 
-    return sqlite_fixture(
+    return impl(
         *ordered_actions,
         scope=scope,
         tables=tables,
@@ -39,3 +39,7 @@ def create_sqlite_fixture(
         decimal_warnings=decimal_warnings,
         postgres_like=postgres_like,
     )
+
+
+# Backwards compatible name.
+create_sqlite_fixture = sqlite_fixture

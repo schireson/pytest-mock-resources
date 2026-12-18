@@ -1,6 +1,6 @@
-from pytest_mock_resources import create_mongo_fixture
+from pytest_mock_resources import mongo_fixture
 
-mongo = create_mongo_fixture()
+mongo = mongo_fixture()
 
 
 def test_basic_mongo_fixture(mongo):
@@ -93,9 +93,9 @@ def test_delete_all(mongo):
     assert returned == []
 
 
-mongo_1 = create_mongo_fixture()
-mongo_2 = create_mongo_fixture()
-mongo_3 = create_mongo_fixture()
+mongo_1 = mongo_fixture()
+mongo_2 = mongo_fixture()
+mongo_3 = mongo_fixture()
 
 
 def test_multiple_mongos(mongo_1, mongo_2, mongo_3):
@@ -134,3 +134,25 @@ def test_create_custom_connection(mongo):
     returned = list(result)
 
     assert returned == to_insert
+
+
+def test_the_credentials_companion_describes_the_database_of_the_fixture(mongo, mongo_credentials):
+    assert mongo_credentials.database == mongo.name
+    assert mongo_credentials.username == mongo.name
+
+
+def test_the_credentials_companion_connects_without_the_fixture(mongo, mongo_credentials):
+    from pymongo import MongoClient
+
+    mongo["customers"].insert_one({"name": "John"})
+
+    client = MongoClient(**mongo_credentials.as_mongo_kwargs())
+    assert client[mongo_credentials.database]["customers"].find_one()["name"] == "John"
+
+
+def test_each_mongo_fixture_has_its_own_credentials(
+    mongo_1, mongo_2, mongo_1_credentials, mongo_2_credentials
+):
+    assert mongo_1_credentials.database == mongo_1.name
+    assert mongo_2_credentials.database == mongo_2.name
+    assert mongo_1_credentials.database != mongo_2_credentials.database

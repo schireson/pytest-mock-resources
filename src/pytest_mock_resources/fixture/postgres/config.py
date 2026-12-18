@@ -1,8 +1,10 @@
 from dataclasses import dataclass, field
+from importlib.metadata import Distribution
 from typing import Any, ClassVar, Mapping, Optional
 
 from pytest_mock_resources.config import DockerContainerConfig, UNSET
 from pytest_mock_resources.container import ContainerCheckFailed
+from pytest_mock_resources.creds import Credentials
 
 
 @dataclass
@@ -54,6 +56,20 @@ class PostgresConfig(DockerContainerConfig):
     root_database: Optional[str] = UNSET
     drivername: Optional[str] = UNSET
 
+    def credentials(self, database: str, *, async_: bool = False) -> Credentials:
+        """Produce the credentials for a database of this (resolved) config's server."""
+        return Credentials(
+            # For backwards compatibility, our hardcoded default is psycopg2, and async fixtures
+            # will not work with psycopg2, so we instead swap the default to the preferred async
+            # driver.
+            drivername=detect_driver(self.drivername, async_=async_),
+            host=self.host,
+            port=self.port,
+            database=database,
+            username=self.username,
+            password=self.password,
+        )
+
     def environment(self):
         return {
             "POSTGRES_DB": self.root_database,
@@ -73,3 +89,37 @@ class PostgresConfig(DockerContainerConfig):
             )
         finally:
             s.close()
+
+
+def detect_driver(drivername: Optional[str] = None, async_: bool = False) -> str:
+    if drivername:
+        return _async_variant(drivername) if async_ else drivername
+
+    sqlalchemy = Distribution.from_name(name="sqlalchemy")
+    if sqlalchemy.version >= "2.0" and any(Distribution.discover(name="psycopg")):
+        return "postgresql+psycopg_async" if async_ else "postgresql+psycopg"
+
+    if async_:
+        if any(Distribution.discover(name="asyncpg")):
+            return "postgresql+asyncpg"
+    else:
+        if any(Distribution.discover(name="psycopg2")) or any(
+            Distribution.discover(name="psycopg2-binary")
+        ):
+            return "postgresql+psycopg2"
+
+    raise ValueError(  # pragma: no cover
+        "No suitable driver found for Postgres. Please install `psycopg`, `psycopg2`, "
+        "`asyncpg`, or explicitly configure the `drivername=` field of `PostgresConfig`."
+    )
+
+
+def _async_variant(drivername: str) -> str:
+    """Name the async dialect of a driver which has separate sync and async ones.
+
+    `Credentials.create_engine` creates an async engine only for an async dialect, but psycopg 3
+    (unlike asyncpg) is the same driver name for both, so `async_=True` has to select it.
+    """
+    if drivername == "postgresql+psycopg":
+        return "postgresql+psycopg_async"
+    return drivername

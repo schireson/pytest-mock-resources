@@ -7,20 +7,23 @@ from pytest_mock_resources.fixture.postgres.container import (
     pmr_postgres_config,
     pmr_postgres_container,
     postgres_config_fixture,
+    postgres_container_fixture,
 )
 
 __all__ = [
     "PostgresConfig",
     "postgres_config_fixture",
     "create_postgres_config_fixture",
+    "postgres_container_fixture",
     "create_postgres_container_fixture",
+    "postgres_fixture",
     "create_postgres_fixture",
     "pmr_postgres_config",
     "pmr_postgres_container",
 ]
 
 
-def create_postgres_fixture(
+def postgres_fixture(
     *ordered_actions,
     scope: Scope = "function",
     tables=None,
@@ -69,9 +72,9 @@ def create_postgres_fixture(
             flags, then the `pmr_cleanup_databases` ini setting, and otherwise defaults to True.
     """
     with require_extra(sqlalchemy="sqlalchemy"):
-        from pytest_mock_resources.fixture.postgres.fixture import postgres_fixture
+        from pytest_mock_resources.fixture.postgres.fixture import postgres_fixture as impl
 
-    return postgres_fixture(
+    return impl(
         *ordered_actions,
         scope=scope,
         tables=tables,
@@ -83,3 +86,7 @@ def create_postgres_fixture(
         actions_share_transaction=actions_share_transaction,
         cleanup_databases=cleanup_databases,
     )
+
+
+# Backwards compatible name.
+create_postgres_fixture = postgres_fixture

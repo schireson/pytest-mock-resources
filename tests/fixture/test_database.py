@@ -2,20 +2,20 @@ import pytest
 from sqlalchemy import create_engine, text
 
 from pytest_mock_resources import (
-    create_mysql_fixture,
-    create_postgres_fixture,
-    create_redshift_fixture,
-    create_sqlite_fixture,
+    mysql_fixture,
+    postgres_fixture,
+    redshift_fixture,
+    sqlite_fixture,
 )
 from pytest_mock_resources.sqlalchemy import compat as sa_compat
 from pytest_mock_resources.sqlalchemy import EngineManager
 from pytest_mock_resources.sqlalchemy.compat import DeclarativeMeta
 from tests import skip_if_not_sqlalchemy2
 
-sqlite = create_sqlite_fixture()
-postgres = create_postgres_fixture()
-redshift = create_redshift_fixture()
-mysql = create_mysql_fixture()
+sqlite = sqlite_fixture()
+postgres = postgres_fixture()
+redshift = redshift_fixture()
+mysql = mysql_fixture()
 
 
 def test_basic_sqlite_fixture(sqlite):
@@ -46,10 +46,10 @@ def test_basic_mysql_fixture(mysql):
         conn.execute(text("select 1"))
 
 
-redshift_2 = create_redshift_fixture()
-redshift_3 = create_redshift_fixture()
-postgres_2 = create_postgres_fixture()
-mysql_2 = create_mysql_fixture()
+redshift_2 = redshift_fixture()
+redshift_3 = redshift_fixture()
+postgres_2 = postgres_fixture()
+mysql_2 = mysql_fixture()
 
 
 def test_multiple_postgres_and_redshift_fixture(
@@ -74,7 +74,7 @@ def test_multiple_mysql_fixture(mysql_2, mysql):
         conn.execute(text("select 1"))
 
 
-postgres_3 = create_postgres_fixture()
+postgres_3 = postgres_fixture()
 
 
 def test_create_custom_connection(postgres_3):
@@ -123,14 +123,14 @@ def test_bad_actions(postgres):
 
     declarative_meta = f"{DeclarativeMeta.__module__}.{DeclarativeMeta.__name__}"
     assert (
-        "`random_string` invalid: create_postgres_fixture function accepts "
+        "`random_string` invalid: postgres_fixture function accepts "
         f"`{declarative_meta}`, `collections.abc.Callable`, "
         "`sqlalchemy.sql.schema.MetaData`, or `AbstractAction` subclasses as inputs."
         in str(e.value)
     )
 
 
-postgres_async = create_postgres_fixture(async_=True)
+postgres_async = postgres_fixture(async_=True)
 
 
 @pytest.mark.asyncio

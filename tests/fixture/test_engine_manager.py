@@ -3,7 +3,7 @@ import sqlalchemy
 from sqlalchemy import Column, Integer, MetaData, SmallInteger, Table, text, Unicode
 from sqlalchemy.orm import sessionmaker
 
-from pytest_mock_resources import create_postgres_fixture, create_sqlite_fixture, Rows
+from pytest_mock_resources import postgres_fixture, Rows, sqlite_fixture
 from pytest_mock_resources.sqlalchemy import identify_matching_tables
 from pytest_mock_resources.sqlalchemy.compat import declarative_base, select
 from tests import skip_if_not_sqlalchemy2, skip_if_sqlalchemy2
@@ -33,15 +33,15 @@ class Other2(Base):
     id = Column(Integer, autoincrement=True, primary_key=True)
 
 
-sqlite_model = create_sqlite_fixture(Base, tables=[Thing], session=True)
-sqlite_table = create_sqlite_fixture(Base, tables=[Thing.__table__], session=True)
-sqlite_name_implicit_schema = create_sqlite_fixture(Base, tables=["thing"], session=True)
-sqlite_name_explicit_schema = create_sqlite_fixture(Base, tables=["other.other"], session=True)
-sqlite_name_bad_table = create_sqlite_fixture(Base, tables=["foo"], session=True)
-sqlite_duplicate = create_sqlite_fixture(
+sqlite_model = sqlite_fixture(Base, tables=[Thing], session=True)
+sqlite_table = sqlite_fixture(Base, tables=[Thing.__table__], session=True)
+sqlite_name_implicit_schema = sqlite_fixture(Base, tables=["thing"], session=True)
+sqlite_name_explicit_schema = sqlite_fixture(Base, tables=["other.other"], session=True)
+sqlite_name_bad_table = sqlite_fixture(Base, tables=["foo"], session=True)
+sqlite_duplicate = sqlite_fixture(
     Base, tables=[Thing, Other2.__table__, "thing", "other.other"], session=True
 )
-sqlite_glob = create_sqlite_fixture(Base, tables=["*.other"], session=True)
+sqlite_glob = sqlite_fixture(Base, tables=["*.other"], session=True)
 
 
 class TestTablesArg:
@@ -101,8 +101,8 @@ class Report(PGBase):
     id = Column(Integer, primary_key=True)
 
 
-pg_implicit_schema = create_postgres_fixture(PGBase, tables=["report"])
-pg_explicit_schema = create_postgres_fixture(PGBase, tables=["public.quarter"])
+pg_implicit_schema = postgres_fixture(PGBase, tables=["report"])
+pg_explicit_schema = postgres_fixture(PGBase, tables=["public.quarter"])
 
 
 class TestPg:
@@ -120,13 +120,11 @@ class TestPg:
 
 
 rows = Rows(Quarter(id=1, year=1, quarter=1))
-sqlite = create_sqlite_fixture(PGBase, rows, session=True)
-sqlite2 = create_sqlite_fixture(PGBase, rows, session=sessionmaker(autocommit=True))
-pg_session = create_postgres_fixture(
-    PGBase, rows, session=True, tables=["report", "public.quarter"]
-)
+sqlite = sqlite_fixture(PGBase, rows, session=True)
+sqlite2 = sqlite_fixture(PGBase, rows, session=sessionmaker(autocommit=True))
+pg_session = postgres_fixture(PGBase, rows, session=True, tables=["report", "public.quarter"])
 
-pg_session_async = create_postgres_fixture(
+pg_session_async = postgres_fixture(
     PGBase, rows, session=True, tables=["report", "public.quarter"], async_=True
 )
 

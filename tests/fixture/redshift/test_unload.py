@@ -2,7 +2,7 @@ import moto
 import sqlalchemy
 from sqlalchemy.sql import text
 
-from pytest_mock_resources import create_redshift_fixture
+from pytest_mock_resources import redshift_fixture
 from tests import skip_if_sqlalchemy2
 from tests.fixture.redshift.utils import (
     fetch_values_from_s3_and_assert,
@@ -11,7 +11,7 @@ from tests.fixture.redshift.utils import (
     UNLOAD_TEMPLATE,
 )
 
-redshift = create_redshift_fixture()
+redshift = redshift_fixture()
 
 
 def test_unload(redshift):

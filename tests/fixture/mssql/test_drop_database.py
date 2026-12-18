@@ -3,17 +3,17 @@ import copy
 import pytest
 from sqlalchemy import text
 
-from pytest_mock_resources import create_mssql_fixture
+from pytest_mock_resources import mssql_fixture
 from pytest_mock_resources.fixture.base import DatabaseDropWarning
-from pytest_mock_resources.fixture.mssql import fixture as mssql_fixture
+from pytest_mock_resources.fixture.mssql import fixture as mssql_module
 from pytest_mock_resources.fixture.mssql.fixture import (
     _create_clean_database,
     _sync_fixture,
-    get_sqlalchemy_engine,
+    connect,
 )
 
-mssql_default = create_mssql_fixture()
-mssql_disabled = create_mssql_fixture(cleanup_databases=False)
+mssql_default = mssql_fixture()
+mssql_disabled = mssql_fixture(cleanup_databases=False)
 
 MANAGER_KWARGS = {
     "dynamic_actions": (),
@@ -48,7 +48,7 @@ def test_database_is_dropped_with_leaked_connection(pmr_mssql_container, pmr_mss
     fixture = _sync_fixture(pmr_mssql_config, MANAGER_KWARGS, {}, cleanup_databases=True)
     engine, _ = next(fixture)
     database_name = engine.url.database
-    leaked_engine = get_sqlalchemy_engine(pmr_mssql_config, database_name)
+    leaked_engine = connect(pmr_mssql_config.credentials(database_name))
     leaked_conn = leaked_engine.connect()
 
     fixture.close()
@@ -80,7 +80,7 @@ def test_no_database_is_left_behind_when_an_action_is_invalid(
         created.append(database_name)
         return database_name
 
-    monkeypatch.setattr(mssql_fixture, "_create_clean_database", record_created_database)
+    monkeypatch.setattr(mssql_module, "_create_clean_database", record_created_database)
     fixture = _sync_fixture(
         pmr_mssql_config, dict(MANAGER_KWARGS, dynamic_actions=(42,)), {}, cleanup_databases=True
     )
@@ -129,7 +129,7 @@ def assert_databases_dropped(pmr_mssql_container, pmr_mssql_config):
 
 
 def list_databases(config):
-    engine = get_sqlalchemy_engine(config, config.root_database)
+    engine = connect(config.credentials(config.root_database))
     with engine.connect() as conn:
         names = [row[0] for row in conn.execute(text("SELECT name FROM sys.databases"))]
     engine.dispose()
@@ -148,7 +148,7 @@ def assert_databases_kept(pmr_mssql_container, pmr_mssql_config):
 
 
 def drop_database(config, database_name):
-    engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
+    engine = connect(config.credentials(config.root_database), isolation_level="AUTOCOMMIT")
     with engine.connect() as conn:
         conn.execute(text(f"DROP DATABASE [{database_name}]"))
     engine.dispose()

@@ -1,6 +1,6 @@
-from pytest_mock_resources import create_moto_fixture
+from pytest_mock_resources import moto_fixture
 
-moto = create_moto_fixture()
+moto = moto_fixture()
 
 
 def test_create_bucket(moto):

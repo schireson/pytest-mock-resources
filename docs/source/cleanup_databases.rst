@@ -22,8 +22,8 @@ Templates left behind by a pytest process that was killed are not dropped.
 The behavior can be changed in a number of ways. The first setting found, in the following
 order, is used.
 
-* Fixture argument :code:`create_postgres_fixture(cleanup_databases=False)` (or the same argument
-  on :code:`create_redshift_fixture` and :code:`create_mssql_fixture`): Use this option to
+* Fixture argument :code:`postgres_fixture(cleanup_databases=False)` (or the same argument
+  on :code:`redshift_fixture` and :code:`mssql_fixture`): Use this option to
   change a single fixture.
 
 * CLI options :code:`pytest --pmr-cleanup-databases` or :code:`pytest --no-pmr-cleanup-databases`:

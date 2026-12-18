@@ -1,9 +1,9 @@
 Redis
 =====
 
-Users can test Redis dependent code using the `create_redis_fixture`.
+Users can test Redis dependent code using the `redis_fixture`.
 
-.. autofunction:: pytest_mock_resources.create_redis_fixture
+.. autofunction:: pytest_mock_resources.redis_fixture
 
 Consider the following example:
 
@@ -23,10 +23,10 @@ A user can test this as follows:
 
     # tests/some_test.py
 
-    from pytest_mock_resources import create_redis_fixture
+    from pytest_mock_resources import redis_fixture
     from some_module import insert_into_friends
 
-    redis = create_redis_fixture()
+    redis = redis_fixture()
 
     def test_insert_into_friends(redis):
         insert_into_friends(redis)
@@ -38,10 +38,12 @@ A user can test this as follows:
         assert friends_paul == {b"gurney", b"duncan"}
 
 
-Manual Engine Creation
+Manual Client Creation
 ----------------------
 
-Engines can be created manually via the fixture's yielded attributes/REDIS_* fixtures:
+Every redis fixture also defines a companion :code:`<fixture name>_credentials` fixture, which provides
+the (typed) credentials of the fixture's database, without anything being attached to the fixture's
+value. Request it like any other fixture:
 
 .. code-block:: python
 
@@ -49,14 +51,22 @@ Engines can be created manually via the fixture's yielded attributes/REDIS_* fix
 
     from redis import Redis
 
-    from pytest_mock_resources import create_redis_fixture
+    from pytest_mock_resources import redis_fixture
 
-    redis = create_redis_fixture()
+    redis = redis_fixture()
 
 
-    def test_create_custom_connection(redis):
-        client = Redis(**redis.pmr_credentials.as_redis_kwargs())
+    def test_create_custom_connection(redis, redis_credentials):
+        client = Redis(**redis_credentials.as_redis_kwargs())
         client.set("foo", "bar")
         client.append("foo", "baz")
         value = client.get("foo").decode("utf-8")
         assert value == "barbaz"
+
+The companion is added alongside the fixture, so it is available for fixtures defined at the module
+level of a test module or :code:`conftest.py`. Each fixture has its own. If a fixture of that name already exists, it is left alone, and the companion is not available under that name.
+
+.. note::
+
+   The :code:`pmr_credentials` attribute of the yielded client is deprecated in favor of the
+   companion fixture.

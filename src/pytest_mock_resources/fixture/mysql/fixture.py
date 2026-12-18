@@ -3,8 +3,8 @@ import sqlalchemy
 import sqlalchemy.exc
 from sqlalchemy import text
 
+from pytest_mock_resources.companions import companion_value, with_companions
 from pytest_mock_resources.extras import require_extra
-from pytest_mock_resources.sqlalchemy import compat as sa_compat
 from pytest_mock_resources.sqlalchemy import EngineManager
 
 
@@ -16,13 +16,15 @@ def mysql_fixture(
     engine_kwargs=None,
 ):
     @pytest.fixture(scope=scope)
-    def _(pmr_mysql_container):
-        database_name = _create_clean_database(pmr_mysql_container)
-        engine = get_sqlalchemy_engine(
-            pmr_mysql_container,
-            database_name,
-            **(engine_kwargs or {}),
+    def credentials(*_, pmr_mysql_container):
+        return _create_credentials(pmr_mysql_container)
+
+    @pytest.fixture(scope=scope)
+    def client(*_, request, pmr_mysql_container):
+        credentials = companion_value(
+            request, "credentials", lambda: _create_credentials(pmr_mysql_container)
         )
+        engine = connect(credentials, **(engine_kwargs or {}))
 
         engine_manager = EngineManager.create(
             fixture="mysql",
@@ -30,14 +32,18 @@ def mysql_fixture(
             tables=tables,
             session=session,
         )
-        for _, conn in engine_manager.manage_sync(engine):
+        for _, conn in engine_manager.manage_sync(engine, credentials=credentials):
             yield conn
 
-    return _
+    return with_companions(client, scope=scope, credentials=credentials)
+
+
+def _create_credentials(config):
+    return config.credentials(_create_clean_database(config))
 
 
 def _create_clean_database(config):
-    root_engine = get_sqlalchemy_engine(config, config.root_database, isolation_level="AUTOCOMMIT")
+    root_engine = connect(config.credentials(config.root_database), isolation_level="AUTOCOMMIT")
 
     with root_engine.begin() as conn:
         try:
@@ -68,20 +74,12 @@ def _create_clean_database(config):
     return database_name
 
 
-def get_sqlalchemy_engine(config, database_name, **engine_kwargs):
+def connect(credentials, **engine_kwargs):
+    """Create an engine for `credentials`, verifying that it is connected."""
     with require_extra(pymysql="mysql"):
         import pymysql  # noqa: F401 (the driver used by the `mysql+pymysql` url)
 
-    url = sa_compat.URL(
-        "mysql+pymysql",
-        username=config.username,
-        password=config.password,
-        host=config.host,
-        port=config.port,
-        database=database_name,
-    )
-
-    engine = sqlalchemy.create_engine(url, **engine_kwargs)
+    engine = credentials.create_engine(**engine_kwargs)
 
     # Verify engine is connected
     engine.connect()

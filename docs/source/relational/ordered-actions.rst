@@ -43,11 +43,11 @@ A corresponding test file could look like
    :caption: tests/test_user.py
 
    from package.models import Base
-   from pytest_mock_resources import create_postgres_fixture
+   from pytest_mock_resources import postgres_fixture
 
-   pg = create_redshift_fixture(Base)
+   pg = redshift_fixture(Base)
    # or
-   pg = create_redshift_fixture(Base.metadata)
+   pg = redshift_fixture(Base.metadata)
 
    def test_something_exists(pg):
        # Insert a row into the user table DURING the test
@@ -98,10 +98,10 @@ This can be a great way to keep track of all the tables a given block of code in
 .. code-block:: python
    :caption: tests/conftest.py
 
-   from pytest_mock_resources import create_redshift_fixture, Statements
+   from pytest_mock_resources import redshift_fixture, Statements
    from redshift_schema import meta, example_table
 
-   redshift = create_redshift_fixture(
+   redshift = redshift_fixture(
        meta,
        # ONLY create this small set of tables for this test.
        tables=[
@@ -137,14 +137,14 @@ class to conveniently pre-populate your db fixture with data.
 .. code-block:: python
 
    from package.models import Base, User
-   from pytest_mock_resources import create_redshift_fixture, Rows
+   from pytest_mock_resources import redshift_fixture, Rows
 
    rows = Rows(
        User(name="Harold"),
        User(name="Catherine"),
    )
 
-   redshift = create_redshift_fixture(Base, rows)
+   redshift = redshift_fixture(Base, rows)
 
    def test_something_exists(redshift):
        execute = redshift.execute("SELECT * FROM user")
@@ -156,7 +156,7 @@ This will automatically insert any records defined by the :class:`Rows` before t
 .. admonition:: info
 
    You can also omit the above ``Base`` reference to the model base or metadata when
-   using rows, yielding ``redshift = create_redshift_fixture(rows)``.
+   using rows, yielding ``redshift = redshift_fixture(rows)``.
 
    Rows will backtrack to the corresponding metadata and treat it as though the
    metadata were passed in immediately preceding the ``Rows`` action.
@@ -178,7 +178,7 @@ other transaction-specific operations, are places where a static statement might
 .. code-block:: python
    :caption: tests/test_something.py
 
-   from pytest_mock_resources import create_redshift_fixture, Statements
+   from pytest_mock_resources import redshift_fixture, Statements
 
    statements = Statements(
        """
@@ -191,7 +191,7 @@ other transaction-specific operations, are places where a static statement might
        "INSERT INTO account VALUES (1, 'user1', 'password1')",
    )
 
-   redshift = create_redshift_fixture(statements)
+   redshift = redshift_fixture(statements)
 
    def test_something_exists(redshift):
        execute = redshift.execute("SELECT password FROM account")
@@ -250,7 +250,7 @@ argument for the test engine/session.
 
 
    # Leverage seed data function to create seeded fixture
-   postgres = create_postgres_fixture(Base, session_fn)
+   postgres = postgres_fixture(Base, session_fn)
 
 
    # Leverage seeded fixture

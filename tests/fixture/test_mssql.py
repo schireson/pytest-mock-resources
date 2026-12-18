@@ -2,7 +2,7 @@ from unittest import mock
 
 from sqlalchemy import Column, create_engine, Integer, text
 
-from pytest_mock_resources import create_mssql_fixture, MssqlConfig
+from pytest_mock_resources import mssql_fixture, MssqlConfig
 from pytest_mock_resources.sqlalchemy.compat import declarative_base, URL
 
 
@@ -32,8 +32,8 @@ def test_mssql_config_in_ci_uses_sql_servers_standard_port():
         assert config.port == 1433
 
 
-mssql = create_mssql_fixture()
-mssql_2 = create_mssql_fixture()
+mssql = mssql_fixture()
+mssql_2 = mssql_fixture()
 
 
 def test_two_mssql_fixtures_in_one_test_are_connected_to_different_databases(mssql, mssql_2):
@@ -55,7 +55,7 @@ class Thing(SchemaBase):
     id = Column(Integer, primary_key=True)
 
 
-mssql_with_schema = create_mssql_fixture(SchemaBase)
+mssql_with_schema = mssql_fixture(SchemaBase)
 
 
 def test_mssql_fixture_creates_tables_in_a_non_default_schema(mssql_with_schema):
@@ -82,7 +82,7 @@ class Skipped(TwoTableBase):
     id = Column(Integer, primary_key=True)
 
 
-mssql_with_some_tables = create_mssql_fixture(TwoTableBase, tables=["kept"])
+mssql_with_some_tables = mssql_fixture(TwoTableBase, tables=["kept"])
 
 
 def test_mssql_fixture_with_tables_creates_only_those_tables(mssql_with_some_tables):
@@ -93,7 +93,7 @@ def test_mssql_fixture_with_tables_creates_only_those_tables(mssql_with_some_tab
 
 
 # Any engine keyword argument would do; execution_options can be read back from the engine.
-mssql_with_engine_kwargs = create_mssql_fixture(
+mssql_with_engine_kwargs = mssql_fixture(
     engine_kwargs={"execution_options": {"arbitrary_option": "arbitrary value"}}
 )
 
@@ -109,9 +109,9 @@ def test_module_scoped_mssql_fixture_gives_each_test_in_the_module_the_same_data
 ):
     pytester.makepyfile(
         """
-        from pytest_mock_resources import create_mssql_fixture
+        from pytest_mock_resources import mssql_fixture
 
-        mssql = create_mssql_fixture(scope="module")
+        mssql = mssql_fixture(scope="module")
         database_names = []
 
 
@@ -129,7 +129,7 @@ def test_module_scoped_mssql_fixture_gives_each_test_in_the_module_the_same_data
     result.assert_outcomes(passed=2)
 
 
-mssql_with_autocommit = create_mssql_fixture(engine_kwargs={"isolation_level": "AUTOCOMMIT"})
+mssql_with_autocommit = mssql_fixture(engine_kwargs={"isolation_level": "AUTOCOMMIT"})
 
 
 def test_mssql_fixture_accepts_an_autocommit_engine(mssql_with_autocommit):

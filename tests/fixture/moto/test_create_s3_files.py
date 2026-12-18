@@ -1,9 +1,9 @@
 import io
 
-from pytest_mock_resources import create_moto_fixture, S3Bucket, S3Object
+from pytest_mock_resources import moto_fixture, S3Bucket, S3Object
 
 bucket = S3Bucket("foo")
-moto = create_moto_fixture(
+moto = moto_fixture(
     bucket,
     # manual-construction style
     S3Object("foo", "a/b/c.txt", "hello!"),
@@ -43,7 +43,7 @@ def test_2nd_test_using_same_fixture(moto):
     assert len(objects) == 5
 
 
-moto2 = create_moto_fixture(bucket)
+moto2 = moto_fixture(bucket)
 
 
 def test_separate_fixture_state(moto2):

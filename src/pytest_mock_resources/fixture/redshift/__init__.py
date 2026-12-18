@@ -8,6 +8,7 @@ from pytest_mock_resources.fixture.redshift.container import (
 
 __all__ = [
     "RedshiftConfig",
+    "redshift_fixture",
     "create_redshift_fixture",
     "redshift_config_fixture",
     "pmr_redshift_config",
@@ -15,7 +16,7 @@ __all__ = [
 ]
 
 
-def create_redshift_fixture(
+def redshift_fixture(
     *ordered_actions,
     scope="function",
     tables=None,
@@ -60,12 +61,12 @@ def create_redshift_fixture(
         cleanup_databases: When True, the per-test database created by this fixture is dropped
             when the fixture's scope ends, even if the test failed. When left unspecified, this
             follows the command line flags and ini setting described in
-            :func:`create_postgres_fixture`, and otherwise defaults to True.
+            :func:`postgres_fixture`, and otherwise defaults to True.
     """
     with require_extra(sqlalchemy="sqlalchemy"):
-        from pytest_mock_resources.fixture.redshift.fixture import redshift_fixture
+        from pytest_mock_resources.fixture.redshift.fixture import redshift_fixture as impl
 
-    return redshift_fixture(
+    return impl(
         *ordered_actions,
         scope=scope,
         tables=tables,
@@ -77,3 +78,7 @@ def create_redshift_fixture(
         actions_share_transaction=actions_share_transaction,
         cleanup_databases=cleanup_databases,
     )
+
+
+# Backwards compatible name.
+create_redshift_fixture = redshift_fixture

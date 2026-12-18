@@ -16,6 +16,7 @@ __all__ = [
     "S3Bucket",
     "S3Object",
     "Session",
+    "moto_fixture",
     "create_moto_fixture",
     "moto_config_fixture",
     "pmr_moto_config",
@@ -23,7 +24,7 @@ __all__ = [
 ]
 
 
-def create_moto_fixture(
+def moto_fixture(
     *ordered_actions: MotoAction,
     region_name: str = "us-east-1",
     scope: Scope = "function",
@@ -53,6 +54,10 @@ def create_moto_fixture(
         scope (str): The scope of the fixture can be specified by the user, defaults to "function".
     """
     with require_extra(boto3="moto"):
-        from pytest_mock_resources.fixture.moto.fixture import moto_fixture
+        from pytest_mock_resources.fixture.moto.fixture import moto_fixture as impl
 
-    return moto_fixture(*ordered_actions, region_name=region_name, scope=scope)
+    return impl(*ordered_actions, region_name=region_name, scope=scope)
+
+
+# Backwards compatible name.
+create_moto_fixture = moto_fixture

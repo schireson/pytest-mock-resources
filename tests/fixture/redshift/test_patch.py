@@ -2,7 +2,7 @@ import pytest
 import sqlalchemy.exc
 from sqlalchemy import text
 
-from pytest_mock_resources import create_postgres_fixture, create_redshift_fixture
+from pytest_mock_resources import postgres_fixture, redshift_fixture
 from tests import skip_if_not_sqlalchemy2, skip_if_sqlalchemy2
 from tests.fixture.redshift.utils import (
     copy_fn_to_test_create_engine_patch,
@@ -15,8 +15,8 @@ from tests.fixture.redshift.utils import (
     unload_fn_to_test_psycopg2_connect_patch_as_context_manager,
 )
 
-redshift = create_redshift_fixture()
-postgres = create_postgres_fixture()
+redshift = redshift_fixture()
+postgres = postgres_fixture()
 
 
 def test_copy(redshift):
@@ -78,10 +78,10 @@ def test_tightly_scoped_patch(redshift, postgres):
         assert 'syntax error at or near "credentials"' in str(e.value)
 
 
-redshift_engine = create_redshift_fixture(session=False)
-redshift_session = create_redshift_fixture(session=True)
-async_redshift_engine = create_redshift_fixture(session=False, async_=True)
-async_redshift_session = create_redshift_fixture(session=True, async_=True)
+redshift_engine = redshift_fixture(session=False)
+redshift_session = redshift_fixture(session=True)
+async_redshift_engine = redshift_fixture(session=False, async_=True)
+async_redshift_session = redshift_fixture(session=True, async_=True)
 
 
 @skip_if_sqlalchemy2

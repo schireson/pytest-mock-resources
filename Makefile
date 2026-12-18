@@ -9,7 +9,7 @@ install-base:
 	uv sync
 
 install:
-	uv sync --extra postgres --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra mssql --extra moto
+	uv sync --extra postgres-binary --extra postgres-async --extra redshift --extra mongo --extra redis --extra mysql --extra mssql --extra moto
 
 ## Test
 test-base:

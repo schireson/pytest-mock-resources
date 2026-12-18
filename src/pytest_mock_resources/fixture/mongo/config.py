@@ -1,9 +1,38 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, ClassVar, Mapping, Optional
 
 from pytest_mock_resources.config import DockerContainerConfig, UNSET
 from pytest_mock_resources.container import ContainerCheckFailed
+from pytest_mock_resources.dictable import DictableCredentials
 from pytest_mock_resources.extras import require_extra
+from pytest_mock_resources.urls import render_url
+
+
+@dataclass
+class MongoCredentials(DictableCredentials):
+    """Return as `pmr_credentials` attribute on the mongo fixture."""
+
+    host: Optional[str]
+    port: Optional[int]
+    database: str
+    username: Optional[str]
+    password: Optional[str] = field(repr=False)
+
+    def as_url(self):
+        """Return a stringified mongo URL."""
+        return render_url(
+            "mongodb", self.host, self.port, self.database, self.username, self.password
+        )
+
+    def as_mongo_kwargs(self):
+        """Return the valid arguments to a mongo client."""
+        return {
+            "host": self.host,
+            "port": self.port,
+            "username": self.username,
+            "password": self.password,
+            "authSource": self.database,
+        }
 
 
 @dataclass
@@ -43,6 +72,22 @@ class MongoConfig(DockerContainerConfig):
     }
 
     root_database: Optional[str] = UNSET
+
+    def credentials(
+        self,
+        database: str,
+        *,
+        username: Optional[str] = None,
+        password: Optional[str] = None,
+    ) -> MongoCredentials:
+        """Produce the credentials for a database of this (resolved) config's server."""
+        return MongoCredentials(
+            host=self.host,
+            port=self.port,
+            database=database,
+            username=username,
+            password=password,
+        )
 
     def check_fn(self):
         with require_extra(pymongo="mongo"):

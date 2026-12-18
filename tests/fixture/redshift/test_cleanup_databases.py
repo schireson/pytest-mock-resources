@@ -1,14 +1,13 @@
 import pytest
 from sqlalchemy import text
 
-from pytest_mock_resources import create_redshift_fixture
+from pytest_mock_resources import redshift_fixture
 from pytest_mock_resources.fixture.base import asyncio_fixture
-from pytest_mock_resources.fixture.postgres.fixture import get_sqlalchemy_engine
 from tests import skip_if_not_sqlalchemy2
 
-redshift_kept = create_redshift_fixture(cleanup_databases=False)
-redshift_cleaned = create_redshift_fixture()
-redshift_cleaned_async = create_redshift_fixture(async_=True)
+redshift_kept = redshift_fixture(cleanup_databases=False)
+redshift_cleaned = redshift_fixture()
+redshift_cleaned_async = redshift_fixture(async_=True)
 
 
 def test_database_is_kept_when_disabled(pmr_redshift_config, redshift_kept):
@@ -55,7 +54,7 @@ assert_databases_dropped_async = asyncio_fixture(check_databases_dropped_async)
 
 
 async def list_databases_async(config):
-    engine = get_sqlalchemy_engine(config, config.root_database, async_=True, autocommit=True)
+    engine = config.credentials(config.root_database, async_=True).create_engine(autocommit=True)
     async with engine.connect() as conn:
         rows = (await conn.execute(text("select datname from pg_database"))).all()
 
@@ -65,7 +64,7 @@ async def list_databases_async(config):
 
 
 def list_databases(config):
-    engine = get_sqlalchemy_engine(config, config.root_database, autocommit=True)
+    engine = config.credentials(config.root_database).create_engine(autocommit=True)
     with engine.connect() as conn:
         rows = conn.execute(text("select datname from pg_database")).fetchall()
 
@@ -77,7 +76,7 @@ def list_databases(config):
 def drop_database(config, engine):
     database_name = engine.url.database
     engine.dispose()
-    root_engine = get_sqlalchemy_engine(config, config.root_database, autocommit=True)
+    root_engine = config.credentials(config.root_database).create_engine(autocommit=True)
     with root_engine.connect() as conn:
         conn.execute(text(f'DROP DATABASE IF EXISTS "{database_name}"'))
 

@@ -50,10 +50,10 @@ documentation](https://docs.pytest.org/en/latest/fixture.html).
 In the above example, your test file could look something like
 
 ```python
-from pytest_mock_resources import create_postgres_fixture
+from pytest_mock_resources import postgres_fixture
 from models import ModelBase
 
-pg = create_postgres_fixture(ModelBase, session=True)
+pg = postgres_fixture(ModelBase, session=True)
 
 def test_view_function_empty_db(pg):
   response = view_function(pg)
@@ -79,13 +79,13 @@ def test_view_function_user_with_purchases(pg):
 - SQLite
 
   ```python
-  from pytest_mock_resources import create_sqlite_fixture
+  from pytest_mock_resources import sqlite_fixture
   ```
 
 - Postgres
 
   ```python
-  from pytest_mock_resources import create_postgres_fixture
+  from pytest_mock_resources import postgres_fixture
   ```
 
 - Redshift
@@ -94,37 +94,37 @@ def test_view_function_user_with_purchases(pg):
   functionality as possible (including redshift's `COPY`/`UNLOAD` commands).
 
   ```python
-  from pytest_mock_resources import create_redshift_fixture
+  from pytest_mock_resources import redshift_fixture
   ```
 
 - Mongo
 
   ```python
-  from pytest_mock_resources import create_mongo_fixture
+  from pytest_mock_resources import mongo_fixture
   ```
 
 - Redis
 
   ```python
-  from pytest_mock_resources import create_redis_fixture
+  from pytest_mock_resources import redis_fixture
   ```
 
 - MySQL
 
   ```python
-  from pytest_mock_resources import create_mysql_fixture
+  from pytest_mock_resources import mysql_fixture
   ```
 
 - SQL Server
 
   ```python
-  from pytest_mock_resources import create_mssql_fixture
+  from pytest_mock_resources import mssql_fixture
   ```
 
 - Moto
 
   ```python
-  from pytest_mock_resources import create_moto_fixture
+  from pytest_mock_resources import moto_fixture
   ```
 
 ## Features

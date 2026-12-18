@@ -1,7 +1,7 @@
 import pytest
 
-from pytest_mock_resources.fixture.mongo.fixture import MongoCredentials
-from pytest_mock_resources.fixture.redis.fixture import RedisCredentials
+from pytest_mock_resources.fixture.mongo.config import MongoCredentials
+from pytest_mock_resources.fixture.redis.config import RedisCredentials
 
 
 @pytest.mark.parametrize(

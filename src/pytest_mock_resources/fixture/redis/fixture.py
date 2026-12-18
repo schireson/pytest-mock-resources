@@ -1,69 +1,44 @@
-from dataclasses import dataclass
-from typing import Optional
-
 import pytest
 import redis
 
-from pytest_mock_resources.dictable import DictableCredentials
-from pytest_mock_resources.urls import render_url
-
-
-@dataclass
-class RedisCredentials(DictableCredentials):
-    """Return as `pmr_credentials` attribute on the redis fixture."""
-
-    host: str
-    port: int
-    database: int
-    username: Optional[str]
-    password: Optional[str]
-
-    def as_url(self):
-        """Return a stringified redis URL."""
-        return render_url(
-            "redis", self.host, self.port, self.database, self.username, self.password
-        )
-
-    def as_redis_kwargs(self):
-        """Return the valid arguments to a redis client."""
-        return {
-            "host": self.host,
-            "port": self.port,
-            "db": self.database,
-            "username": self.username,
-            "password": self.password,
-        }
+from pytest_mock_resources.companions import companion_value, with_companions
+from pytest_mock_resources.fixture.redis.config import RedisConfig, RedisCredentials
 
 
 def redis_fixture(scope="function", decode_responses: bool = False):
     @pytest.fixture(scope=scope)
-    def _(request, pmr_redis_container):
-        database_number = 0
-        if hasattr(request.config, "workerinput"):
-            worker_input = request.config.workerinput
-            worker_id = worker_input["workerid"]  # For example "gw0".
-            database_number = int(worker_id[2:])
+    def credentials(*_, request, pmr_redis_container):
+        return _create_clean_database(request, pmr_redis_container)
 
-        if database_number >= 16:
-            raise ValueError(
-                "The redis fixture currently only supports up to 16 parallel executions"
-            )
+    @pytest.fixture(scope=scope)
+    def client(*_, request, pmr_redis_container):
+        credentials = companion_value(
+            request,
+            "credentials",
+            lambda: _create_clean_database(request, pmr_redis_container),
+        )
 
         db = redis.Redis(
-            host=pmr_redis_container.host,
-            port=pmr_redis_container.port,
-            db=database_number,
+            **credentials.as_redis_kwargs(),
             decode_responses=decode_responses or pmr_redis_container.decode_responses,
         )
-        db.flushdb()
 
-        db.pmr_credentials = RedisCredentials(
-            host=pmr_redis_container.host,
-            port=pmr_redis_container.port,
-            database=database_number,
-            username=None,
-            password=None,
-        )
+        db.pmr_credentials = credentials
         return db
 
-    return _
+    return with_companions(client, scope=scope, credentials=credentials)
+
+
+def _create_clean_database(request, config: RedisConfig) -> RedisCredentials:
+    database_number = 0
+    if hasattr(request.config, "workerinput"):
+        worker_input = request.config.workerinput
+        worker_id = worker_input["workerid"]  # For example "gw0".
+        database_number = int(worker_id[2:])
+
+    if database_number >= 16:
+        raise ValueError("The redis fixture currently only supports up to 16 parallel executions")
+
+    credentials = config.credentials(database_number)
+    redis.Redis(**credentials.as_redis_kwargs()).flushdb()
+    return credentials

@@ -1,5 +1,4 @@
 import logging
-from importlib.metadata import Distribution
 from typing import cast, Optional
 
 import pytest
@@ -8,10 +7,13 @@ import sqlalchemy.exc
 from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 
+from pytest_mock_resources.companions import companion_value, with_companions
 from pytest_mock_resources.container import async_retry, DEFAULT_RETRIES, retry
+from pytest_mock_resources.creds import Credentials
 from pytest_mock_resources.fixture.base import (
     asyncio_fixture,
     generate_fixture_id,
+    run_coroutine,
     Scope,
     warn_drop_failed,
 )
@@ -21,7 +23,6 @@ from pytest_mock_resources.sqlalchemy import (
     EngineManager,
     normalize_actions,
 )
-from pytest_mock_resources.sqlalchemy.compat import URL
 from pytest_mock_resources.templates import record_template
 
 log = logging.getLogger(__name__)
@@ -61,29 +62,84 @@ def postgres_fixture(
     }
 
     @pytest.fixture(scope=scope)
-    def _sync(*_, pytestconfig, pmr_postgres_container):
+    def credentials(*_, pytestconfig, pmr_postgres_container):
+        yield from _credentials_fixture(
+            pmr_postgres_container,
+            engine_manager_kwargs,
+            engine_kwargs_,
+            async_=async_,
+            cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
+        )
+
+    @pytest.fixture(scope=scope)
+    def _sync(*_, request, pytestconfig, pmr_postgres_container):
         fixture = _sync_fixture(
             pmr_postgres_container,
             engine_manager_kwargs,
             engine_kwargs_,
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
+            credentials=companion_value(request, "credentials", lambda: None),
         )
         for _, conn in fixture:
             yield conn
 
-    async def _async(*_, pytestconfig, pmr_postgres_container):
+    async def _async(*_, request, pytestconfig, pmr_postgres_container):
         fixture = _async_fixture(
             pmr_postgres_container,
             engine_manager_kwargs,
             engine_kwargs_,
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
+            credentials=companion_value(request, "credentials", lambda: None),
         )
         async for _, conn in fixture:
             yield conn
 
+    client = asyncio_fixture(_async, scope=scope) if async_ else _sync
+    return with_companions(client, scope=scope, credentials=credentials)
+
+
+def _credentials_fixture(
+    pmr_config,
+    engine_manager_kwargs,
+    engine_kwargs,
+    *,
+    async_,
+    fixture="postgres",
+    cleanup_databases,
+):
+    """Provide the credentials of a new per-test database, for the `credentials` companion fixture.
+
+    This is a synchronous fixture even for `async_`, because it can be requested by name from an
+    already running event loop, so the asynchronous provisioning runs in a loop of its own.
+    """
     if async_:
-        return asyncio_fixture(_async, scope=scope)
-    return _sync
+        credentials = run_coroutine(
+            _provision_async(
+                pmr_config,
+                engine_manager_kwargs,
+                engine_kwargs,
+                fixture=fixture,
+                cleanup_databases=cleanup_databases,
+            )
+        )
+    else:
+        credentials = _provision_sync(
+            pmr_config,
+            engine_manager_kwargs,
+            engine_kwargs,
+            fixture=fixture,
+            cleanup_databases=cleanup_databases,
+        )
+
+    try:
+        yield credentials
+
+    finally:
+        if cleanup_databases:
+            if async_:
+                run_coroutine(_drop_database_async(pmr_config, credentials.database))
+            else:
+                _drop_database(pmr_config, credentials.database)
 
 
 def _sync_fixture(
@@ -93,19 +149,80 @@ def _sync_fixture(
     *,
     fixture="postgres",
     cleanup_databases,
+    credentials: Optional[Credentials] = None,
 ):
-    root_engine = cast(Engine, get_sqlalchemy_engine(pmr_config, pmr_config.root_database))
+    """Manage an engine for the database of `credentials`, or else for a new database."""
+    owned = credentials is None
+    if credentials is None:
+        credentials = _provision_sync(
+            pmr_config,
+            engine_manager_kwargs,
+            engine_kwargs,
+            fixture=fixture,
+            cleanup_databases=cleanup_databases,
+        )
+
+    try:
+        engine_manager = create_fixture_manager(**engine_manager_kwargs, fixture=fixture)
+        engine = credentials.create_engine(**engine_kwargs)
+        yield from engine_manager.manage_sync(engine, credentials=credentials)
+
+    finally:
+        if owned and cleanup_databases:
+            _drop_database(pmr_config, credentials.database)
+
+
+async def _async_fixture(
+    pmr_config,
+    engine_manager_kwargs,
+    engine_kwargs,
+    *,
+    fixture="postgres",
+    cleanup_databases,
+    credentials: Optional[Credentials] = None,
+):
+    """Manage an engine for the database of `credentials`, or else for a new database."""
+    owned = credentials is None
+    if credentials is None:
+        credentials = await _provision_async(
+            pmr_config,
+            engine_manager_kwargs,
+            engine_kwargs,
+            fixture=fixture,
+            cleanup_databases=cleanup_databases,
+        )
+
+    try:
+        engine_manager = create_fixture_manager(**engine_manager_kwargs, fixture=fixture)
+        engine = credentials.create_engine(**engine_kwargs)
+        async for engine, conn in engine_manager.manage_async(engine, credentials=credentials):
+            yield engine, conn
+
+    finally:
+        if owned and cleanup_databases:
+            await _drop_database_async(pmr_config, credentials.database)
+
+
+def _provision_sync(
+    pmr_config,
+    engine_manager_kwargs,
+    engine_kwargs,
+    *,
+    fixture,
+    cleanup_databases,
+) -> Credentials:
+    root_engine = cast(Engine, pmr_config.credentials(pmr_config.root_database).create_engine())
     conn = retry(root_engine.connect, retries=DEFAULT_RETRIES)
     conn.close()
     root_engine.dispose()
 
     root_engine = cast(
         Engine,
-        get_sqlalchemy_engine(pmr_config, pmr_config.root_database, autocommit=True),
+        pmr_config.credentials(pmr_config.root_database).create_engine(autocommit=True),
     )
     with root_engine.connect() as root_conn:
         with root_conn.begin() as trans:
-            template_database, template_manager, engine_manager = create_engine_manager(
+            template_database, template_manager = create_template(
                 root_conn, **engine_manager_kwargs, fixture=fixture
             )
             trans.commit()
@@ -118,7 +235,7 @@ def _sync_fixture(
 
         template_engine = cast(
             Engine,
-            get_sqlalchemy_engine(pmr_config, template_database, **engine_kwargs),
+            pmr_config.credentials(template_database).create_engine(**engine_kwargs),
         )
         with template_engine.connect() as conn:
             with conn.begin() as trans:
@@ -126,11 +243,11 @@ def _sync_fixture(
                 trans.commit()
         template_engine.dispose()
 
-    # Everything below is normal per-test context. We create a brand new database/engine/manager
-    # distinct from what might have been used for the template database.
+    # Everything below is normal per-test context. We create a brand new database distinct from
+    # what might have been used for the template database.
     root_engine = cast(
         Engine,
-        get_sqlalchemy_engine(pmr_config, pmr_config.root_database, autocommit=True),
+        pmr_config.credentials(pmr_config.root_database).create_engine(autocommit=True),
     )
     with root_engine.connect() as root_conn:
         with root_conn.begin() as trans:
@@ -138,25 +255,19 @@ def _sync_fixture(
             trans.commit()
     root_engine.dispose()
 
-    engine = get_sqlalchemy_engine(pmr_config, database_name, **engine_kwargs)
-    try:
-        yield from engine_manager.manage_sync(engine)
-
-    finally:
-        if cleanup_databases:
-            _drop_database(pmr_config, database_name)
+    return pmr_config.credentials(database_name)
 
 
-async def _async_fixture(
+async def _provision_async(
     pmr_config,
     engine_manager_kwargs,
     engine_kwargs,
     *,
-    fixture="postgres",
+    fixture,
     cleanup_databases,
-):
-    root_engine = get_sqlalchemy_engine(
-        pmr_config, pmr_config.root_database, async_=True, autocommit=True
+) -> Credentials:
+    root_engine = pmr_config.credentials(pmr_config.root_database, async_=True).create_engine(
+        autocommit=True
     )
 
     root_conn = await async_retry(root_engine.connect, retries=DEFAULT_RETRIES)
@@ -164,12 +275,8 @@ async def _async_fixture(
 
     async with root_engine.connect() as root_conn:
         async with root_conn.begin() as trans:
-            (
-                template_database,
-                template_manager,
-                engine_manager,
-            ) = await root_conn.run_sync(
-                create_engine_manager, **engine_manager_kwargs, fixture=fixture
+            template_database, template_manager = await root_conn.run_sync(
+                create_template, **engine_manager_kwargs, fixture=fixture
             )
             await trans.commit()
 
@@ -178,14 +285,16 @@ async def _async_fixture(
         if cleanup_databases:
             record_template(pmr_config, template_database, async_=True)
 
-        engine = get_sqlalchemy_engine(pmr_config, template_database, **engine_kwargs, async_=True)
+        engine = pmr_config.credentials(template_database, async_=True).create_engine(
+            **engine_kwargs
+        )
         async with engine.begin() as conn:
             await conn.run_sync(template_manager.run_static_actions)
             await conn.commit()
         await engine.dispose()
 
-    # Everything below is normal per-test context. We create a brand new database/engine/manager
-    # distinct from what might have been used for the template database.
+    # Everything below is normal per-test context. We create a brand new database distinct from
+    # what might have been used for the template database.
     async with root_engine.connect() as root_conn:
         async with root_conn.begin() as trans:
             database_name = await root_conn.run_sync(
@@ -195,17 +304,10 @@ async def _async_fixture(
 
     await root_engine.dispose()
 
-    engine = get_sqlalchemy_engine(pmr_config, database_name, **engine_kwargs, async_=True)
-    try:
-        async for engine, conn in engine_manager.manage_async(engine):
-            yield engine, conn
-
-    finally:
-        if cleanup_databases:
-            await _drop_database_async(pmr_config, database_name)
+    return pmr_config.credentials(database_name, async_=True)
 
 
-def create_engine_manager(
+def create_template(
     root_connection,
     *,
     ordered_actions,
@@ -213,15 +315,20 @@ def create_engine_manager(
     tables,
     createdb_template="template1",
     fixture_id=None,
-    actions_share_transaction=None,
+    actions_share_transaction=None,  # Unused, accepted so the fixture's kwargs can be splatted.
     fixture="postgres",
 ):
-    normalized_actions = normalize_actions(ordered_actions, fixture=fixture)
-    static_actions, dynamic_actions = bifurcate_actions(normalized_actions)
+    """Create the template database the fixture's databases are created from, if there is one.
 
+    Returns the database to create the fixture's databases from, and a manager of the template
+    when the template was created (rather than having already been created by a prior test).
+    """
     template_database = createdb_template
     template_manager = None
     if fixture_id:
+        normalized_actions = normalize_actions(ordered_actions, fixture=fixture)
+        static_actions, dynamic_actions = bifurcate_actions(normalized_actions)
+
         try:
             template_database = _produce_clean_database(
                 root_connection,
@@ -245,19 +352,36 @@ def create_engine_manager(
         # we created earlier.
         template_database = fixture_id
 
+    return template_database, template_manager
+
+
+def create_fixture_manager(
+    *,
+    ordered_actions,
+    session,
+    tables,
+    createdb_template="template1",  # Unused, accepted so the fixture's kwargs can be splatted.
+    fixture_id=None,
+    actions_share_transaction=None,
+    fixture="postgres",
+):
+    """Create the manager of the actions which run for each of the fixture's databases."""
+    normalized_actions = normalize_actions(ordered_actions, fixture=fixture)
+    static_actions, dynamic_actions = bifurcate_actions(normalized_actions)
+
+    if fixture_id:
         # With template databases, static actions must be zeroed out so they're only executed once.
         # It only happens in this condition, so that when template databases are **not** used, we
         # execute them during the normal `manage_sync` flow per-test.
         static_actions = []
 
-    fixture_manager = EngineManager(
+    return EngineManager(
         dynamic_actions,
         static_actions=static_actions,
         session=session,
         tables=tables,
         actions_share_transaction=actions_share_transaction,
     )
-    return template_database, template_manager, fixture_manager
 
 
 def _produce_clean_database(
@@ -287,7 +411,7 @@ def _produce_clean_database(
 def _drop_database(pmr_config, database_name):
     root_engine = cast(
         Engine,
-        get_sqlalchemy_engine(pmr_config, pmr_config.root_database, autocommit=True),
+        pmr_config.credentials(pmr_config.root_database).create_engine(autocommit=True),
     )
     try:
         with root_engine.connect() as root_conn:
@@ -302,8 +426,8 @@ def _drop_database(pmr_config, database_name):
 
 
 async def _drop_database_async(pmr_config, database_name):
-    root_engine = get_sqlalchemy_engine(
-        pmr_config, pmr_config.root_database, async_=True, autocommit=True
+    root_engine = pmr_config.credentials(pmr_config.root_database, async_=True).create_engine(
+        autocommit=True
     )
     try:
         async with root_engine.connect() as root_conn:
@@ -344,53 +468,3 @@ def _generate_database_name(conn):
     result = conn.execute(text("INSERT INTO pytest_mock_resource_db VALUES (DEFAULT) RETURNING id"))
     id_ = next(iter(result))[0]
     return f"pytest_mock_resource_db_{id_}"
-
-
-def get_sqlalchemy_engine(config, database_name, async_=False, autocommit=False, **engine_kwargs):
-    # For backwards compatibility, our hardcoded default is psycopg2, and async fixtures
-    # will not work with psycopg2, so we instead swap the default to the preferred async driver.
-    drivername = detect_driver(config.drivername, async_=async_)
-
-    url = URL(
-        drivername=drivername,
-        host=config.host,
-        port=config.port,
-        username=config.username,
-        password=config.password,
-        database=database_name,
-    )
-
-    if autocommit:
-        engine_kwargs["isolation_level"] = "AUTOCOMMIT"
-
-    if async_ or getattr(url.get_dialect(), "is_async", None):
-        from sqlalchemy.ext.asyncio import create_async_engine
-
-        engine = create_async_engine(url, **engine_kwargs)
-    else:
-        engine = sqlalchemy.create_engine(url, **engine_kwargs)
-
-    return engine
-
-
-def detect_driver(drivername: Optional[str] = None, async_: bool = False) -> str:
-    if drivername:
-        return drivername
-
-    sqlalchemy = Distribution.from_name(name="sqlalchemy")
-    if sqlalchemy.version >= "2.0" and any(Distribution.discover(name="psycopg")):
-        return "postgresql+psycopg"
-
-    if async_:
-        if any(Distribution.discover(name="asyncpg")):
-            return "postgresql+asyncpg"
-    else:
-        if any(Distribution.discover(name="psycopg2")) or any(
-            Distribution.discover(name="psycopg2-binary")
-        ):
-            return "postgresql+psycopg2"
-
-    raise ValueError(  # pragma: no cover
-        "No suitable driver found for Postgres. Please install `psycopg`, `psycopg2`, "
-        "`asyncpg`, or explicitly configure the `drivername=` field of `PostgresConfig`."
-    )

@@ -26,12 +26,12 @@ Consider the following fixture
 .. code-block:: python
 
    from models import Base, Example
-   from pytest_mock_resources import create_postgres_fixture, StaticStatements, Statements, Rows
+   from pytest_mock_resources import postgres_fixture, StaticStatements, Statements, Rows
 
    def some_setup(engine):
        # some complex logic, not able to be performed as a `Statements`
 
-   pg = create_postgres_fixture(
+   pg = postgres_fixture(
        Base,
        Rows(Example(id=1)),
        StaticStatements('INSERT INTO foo () values ()'),
@@ -40,7 +40,7 @@ Consider the following fixture
    )
 
 
-Each of the arguments given to ``create_postgres_fixture`` above are "actions" performed
+Each of the arguments given to ``postgres_fixture`` above are "actions" performed
 in the given order. Typically (in particular for non-postgres fixtures, today),
 all of the steps would be performed on a completely empty database prior to the
 engine/session being handed to the test function.
@@ -92,7 +92,7 @@ Dynamic actions include:
 
    .. code-block:: python
 
-      pg = create_postgres_fixture(
+      pg = postgres_fixture(
           Statements('CREATE TABLE ...'),
           Base,
       )

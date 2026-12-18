@@ -31,24 +31,24 @@ Alternatively, you can specify `session=True`, to ensure you're handed a
    :caption: tests/test_utilities.py
 
    # Redshift Example:
-   from pytest_mock_resources import create_redshift_fixture
+   from pytest_mock_resources import redshift_fixture
    from package.utilities import sql_sum
 
-   db = create_redshift_fixture()
+   db = redshift_fixture()
    # or
-   db = create_redshift_fixture(session=True)
+   db = redshift_fixture(session=True)
 
    def test_sql_sum(db):
       sql_sum(db)
 
 
    # Postgres Example:
-   from pytest_mock_resources import create_postgres_fixture
+   from pytest_mock_resources import postgres_fixture
    from package.utilities import sql_sum
 
-   db = create_postgres_fixture()
+   db = postgres_fixture()
    # or
-   db = create_postgres_fixture(session=True)
+   db = postgres_fixture(session=True)
 
    def test_sql_sum(db):
       sql_sum(db)

@@ -4,7 +4,7 @@ if is_at_least_sqlalchemy2:
     from sqlalchemy import Column, Integer
     from sqlalchemy.orm import DeclarativeBase
 
-    from pytest_mock_resources import create_postgres_fixture
+    from pytest_mock_resources import postgres_fixture
 
     class Base(DeclarativeBase):
         ...
@@ -14,7 +14,7 @@ if is_at_least_sqlalchemy2:
 
         id = Column(Integer, autoincrement=True, primary_key=True)
 
-    pg = create_postgres_fixture(Base, session=True)
+    pg = postgres_fixture(Base, session=True)
 
     def test_creates_ddl(pg):
         rows = pg.query(Thing).all()

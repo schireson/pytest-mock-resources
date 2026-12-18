@@ -1,12 +1,14 @@
 from pytest_mock_resources.fixture.mongo import (
     create_mongo_fixture,
     mongo_config_fixture,
+    mongo_fixture,
     pmr_mongo_config,
     pmr_mongo_container,
 )
 from pytest_mock_resources.fixture.moto import (
     create_moto_fixture,
     moto_config_fixture,
+    moto_fixture,
     pmr_moto_config,
     pmr_moto_container,
     S3Bucket,
@@ -15,12 +17,14 @@ from pytest_mock_resources.fixture.moto import (
 from pytest_mock_resources.fixture.mssql import (
     create_mssql_fixture,
     mssql_config_fixture,
+    mssql_fixture,
     pmr_mssql_config,
     pmr_mssql_container,
 )
 from pytest_mock_resources.fixture.mysql import (
     create_mysql_fixture,
     mysql_config_fixture,
+    mysql_fixture,
     pmr_mysql_config,
     pmr_mysql_container,
 )
@@ -31,34 +35,47 @@ from pytest_mock_resources.fixture.postgres import (
     pmr_postgres_config,
     pmr_postgres_container,
     postgres_config_fixture,
+    postgres_container_fixture,
+    postgres_fixture,
 )
 from pytest_mock_resources.fixture.redis import (
     create_redis_fixture,
     pmr_redis_config,
     pmr_redis_container,
     redis_config_fixture,
+    redis_fixture,
 )
 from pytest_mock_resources.fixture.redshift import (
     create_redshift_fixture,
     pmr_redshift_config,
     pmr_redshift_container,
     redshift_config_fixture,
+    redshift_fixture,
 )
-from pytest_mock_resources.fixture.sqlite import create_sqlite_fixture
+from pytest_mock_resources.fixture.sqlite import create_sqlite_fixture, sqlite_fixture
 
 __all__ = [
     "S3Bucket",
     "S3Object",
+    "mongo_fixture",
     "create_mongo_fixture",
+    "moto_fixture",
     "create_moto_fixture",
+    "mssql_fixture",
     "create_mssql_fixture",
+    "mysql_fixture",
     "create_mysql_fixture",
+    "postgres_fixture",
     "create_postgres_fixture",
     "postgres_config_fixture",
     "create_postgres_config_fixture",
+    "postgres_container_fixture",
     "create_postgres_container_fixture",
+    "redis_fixture",
     "create_redis_fixture",
+    "redshift_fixture",
     "create_redshift_fixture",
+    "sqlite_fixture",
     "create_sqlite_fixture",
     "mongo_config_fixture",
     "pmr_mongo_config",

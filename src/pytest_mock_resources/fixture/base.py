@@ -1,7 +1,9 @@
+import asyncio
 import dataclasses
 import uuid
 import warnings
-from typing import Any, Callable, Optional, TypeVar, Union
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable, Coroutine, Optional, TypeVar, Union
 
 import pytest
 from typing_extensions import Literal
@@ -9,6 +11,7 @@ from typing_extensions import Literal
 from pytest_mock_resources.config import DockerContainerConfig
 
 C = TypeVar("C", bound=DockerContainerConfig)
+T = TypeVar("T")
 
 
 class DatabaseDropWarning(UserWarning):
@@ -39,6 +42,16 @@ def asyncio_fixture(async_fixture, scope="function"):
 
     fixture = pytest.fixture(scope=scope)
     return fixture(async_fixture)
+
+
+def run_coroutine(coroutine: Coroutine[Any, Any, T]) -> T:
+    """Run a coroutine to completion in a thread (and event loop) of its own.
+
+    This works regardless of whether an event loop is already running in the calling thread, and
+    leaves the calling thread's event loop alone.
+    """
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(asyncio.run, coroutine).result()
 
 
 Scope = Union[

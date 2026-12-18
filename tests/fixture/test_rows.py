@@ -1,9 +1,9 @@
 from sqlalchemy import Column, Integer, SmallInteger, text
 
 from pytest_mock_resources import (
-    create_mssql_fixture,
-    create_mysql_fixture,
-    create_postgres_fixture,
+    mssql_fixture,
+    mysql_fixture,
+    postgres_fixture,
     Rows,
 )
 from pytest_mock_resources.sqlalchemy.compat import declarative_base
@@ -26,9 +26,9 @@ rows = Rows(
     Quarter(id=4, year=2012, quarter=4),
 )
 
-postgres = create_postgres_fixture(rows)
-mysql = create_mysql_fixture(rows)
-mssql = create_mssql_fixture(rows)
+postgres = postgres_fixture(rows)
+mysql = mysql_fixture(rows)
+mssql = mssql_fixture(rows)
 
 
 def test_rows_postgres(postgres):
@@ -67,9 +67,9 @@ class Report(SecondBase):
 
 
 rows = Rows(Quarter(id=1, year=2012, quarter=1), Quarter(id=2, year=2012, quarter=2), Report(id=3))
-base_2_postgres = create_postgres_fixture(rows, session=True)
-base_2_mysql = create_mysql_fixture(rows, session=True)
-base_2_mssql = create_mssql_fixture(rows, session=True)
+base_2_postgres = postgres_fixture(rows, session=True)
+base_2_mysql = mysql_fixture(rows, session=True)
+base_2_mssql = mssql_fixture(rows, session=True)
 
 
 def test_2_bases_postgres(base_2_postgres):

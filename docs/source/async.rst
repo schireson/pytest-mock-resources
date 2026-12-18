@@ -35,9 +35,9 @@ For example
 
    import pytest
    from sqlalchemy import text
-   from pytest_mock_resources import create_postgres_fixture
+   from pytest_mock_resources import postgres_fixture
 
-   postgres_async = create_postgres_fixture(async_=True)
+   postgres_async = postgres_fixture(async_=True)
 
    @pytest.mark.asyncio
    async def test_basic_postgres_fixture_async(postgres_async):

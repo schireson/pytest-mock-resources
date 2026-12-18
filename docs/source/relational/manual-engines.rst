@@ -35,35 +35,85 @@ For (contrived) example:
 As you can see, in order to test these functions, we must pass in valid **credentials**
 rather than an engine itself.
 
-pmr_credentials
----------------
-Each of the fixtures you might create will attach a :code:`pmr_credentials`
-attribute onto the engine it yields to the test which will be an instance of a
-:class:`Credentials` class.
+Credentials
+-----------
+The credentials of the (dynamically named) database a fixture is connected to can be derived from
+the engine or session the fixture yields, using :code:`Credentials.from_connection`. This also
+works for async engines and sessions.
 
-Attributes on this class include all the credentials required to connect to the
-particular database. Additionally, there are convenience methods specifically meant to
+The resulting :class:`Credentials` class has attributes for all the credentials required to connect
+to that particular database. Additionally, there are convenience methods specifically meant to
 coerce the credentials into a form directly accepted by common connection
 mechanisms like :class:`psycopg2.connect` or :class:`sqlalchemy.engine.url.URL`.
 
 .. code-block:: python
 
    from pytest_mock_resources import (
-       create_postgres_fixture,
-       create_redshift_fixture,
+       postgres_fixture,
+       redshift_fixture,
+       Credentials,
    )
 
    from package import entrypoint
 
-   postgres = create_postgres_fixture()
-   redshift = create_redshift_fixture()
+   postgres = postgres_fixture()
+   redshift = redshift_fixture()
 
    def test_psycopg2_main_postgres(postgres):
-       credentials = postgres.pmr_credentials
-       result = entrypoint.psycopg2_main(**credentials.as_psycopg2_connect_args())
+       credentials = Credentials.from_connection(postgres)
+       result = entrypoint.psycopg2_main(**credentials.as_psycopg2_kwargs())
        assert result ...
 
    def test_sqlalchemy_main_postgres(postgres):
-       credentials = postgres.pmr_credentials
-       result = entrypoint.sqlalchemy_main(**credentials.as_url())
+       credentials = Credentials.from_connection(postgres)
+       result = entrypoint.sqlalchemy_main(credentials.as_url())
        assert result ...
+
+Credentials can also create their own engine, with :code:`credentials.create_engine(**engine_kwargs)`
+(or :code:`credentials.create_engine(autocommit=True)`), which is an async engine when the driver is
+an async one.
+
+The credentials of an async fixture use the async driver (i.e. :code:`postgresql+asyncpg`). If you need
+the credentials of the same database for a synchronous driver, you can replace the driver name:
+
+.. code-block:: python
+
+   import dataclasses
+
+   credentials = dataclasses.replace(Credentials.from_connection(async_engine), drivername="postgresql+psycopg2")
+
+Credentials fixtures
+~~~~~~~~~~~~~~~~~~~~
+Every fixture also defines a companion :code:`<fixture name>_credentials` fixture. It creates the
+fixture's database, and provides its :class:`Credentials`, so the credentials are available without
+inspecting (or being attached to) the engine. The fixture itself is then a client of that database.
+
+.. code-block:: python
+
+   from pytest_mock_resources import postgres_fixture
+
+   postgres = postgres_fixture()
+
+   def test_psycopg2_main_postgres(postgres, postgres_credentials):
+       result = entrypoint.psycopg2_main(**postgres_credentials.as_psycopg2_kwargs())
+       assert result ...
+
+Each fixture has its own, so a :code:`postgres_2 = postgres_fixture()` has a
+:code:`postgres_2_credentials`, for a different database. If a fixture of that name already exists, it is left alone, and the companion is not available under that name. The companion is added alongside fixtures defined at the module
+level of a test module or :code:`conftest.py`; for fixtures defined elsewhere (i.e. in a class)
+derive the credentials with :code:`Credentials.from_connection`.
+
+The credentials of an async fixture (:code:`async_=True`) use the async driver, same as when derived
+from its engine.
+
+pmr_credentials
+~~~~~~~~~~~~~~~
+.. note::
+
+   Deprecated: prefer the credentials fixtures or :code:`Credentials.from_connection`, which do not
+   rely on an attribute attached to the object yielded by the fixture.
+
+Each of the fixtures you might create also attaches the same credentials as a :code:`pmr_credentials`
+attribute onto the object it yields to the test (for async fixtures, this is on the
+:code:`sync_engine` of the yielded async engine). The mongo and redis fixtures also attach it, but
+prefer their companion :code:`<fixture name>_credentials` fixtures (see their pages).
