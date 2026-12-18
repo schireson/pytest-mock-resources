@@ -35,8 +35,8 @@ html_theme = "furo"
 
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 
-# The README is included under an existing top-level heading, so it legitimately starts at H2.
-suppress_warnings = ["myst.header"]
-
 autoclass_content = "both"
+
+# Pages share section names (i.e. "Async", "Credentials"), so labels are qualified by their page.
+autosectionlabel_prefix_document = True
 master_doc = "index"

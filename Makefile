@@ -41,7 +41,7 @@ build-package:
 
 build-docs:
 	uv sync --group docs
-	uv run make -C docs html
+	uv run make -C docs html SPHINXOPTS=-W
 
 build: build-package
 

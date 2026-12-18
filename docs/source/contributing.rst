@@ -4,53 +4,50 @@ Contributing
 Prerequisites
 -------------
 
-If you are not already familiar with Poetry_, this is a poetry project, so you'll need this!
+You will need `uv <https://docs.astral.sh/uv/>`_, and Docker for the tests of every Docker-based
+fixture.
 
-Getting Setup
--------------
+Getting set up
+--------------
 
-See the :code:`Makefile` for common commands, but for some basic setup:
-
-.. code-block:: bash
-
-    # Installs the package with all the extras
-    make install
-
-And you'll want to make sure you can run the tests and linters successfully:
+See the ``Makefile`` for the common commands. To install the package with all of its extras:
 
 .. code-block:: bash
 
-    # Runs CI-level tests, with coverage reports
-    make test lint
+   make install
 
+and make sure you can run the tests and linters:
+
+.. code-block:: bash
+
+   make test lint
 
 Tests
 ~~~~~
 
-A feature of the package is that it doesn't stop you from running tests in parallel, such as
-by using :code:`pytest-xdist`. As such :code:`make test` runs the tests in a few different modes.
-
-In general, you can simply run `pytest`, or e.x. `pytest tests/fixture/database/test_udf.py` to
-run specific subsets of the tests.
-
+The package doesn't stop you from running tests in parallel, such as with ``pytest-xdist``, so
+``make test`` runs the tests in a few different modes. You can simply run ``pytest``, or a subset,
+i.e. ``pytest tests/fixture/test_sqlite.py``. Tests which need a resource are marked with its name,
+so ``pytest -m 'not postgres and not mongo'`` skips them.
 
 Docs
 ~~~~
 
-First, install the docs requirements with :code:`pip install -r docs/requirements.txt`,
-then use :code:`sphinx` as normal. i.e.
+The docs are built with Sphinx.
 
 .. code-block:: bash
 
-   cd docs
-   make html  # one-time build of the docs
-   # or
-   make livehtml  # Starts a webserver with livereload of changes
+   make build-docs  # one-time build, into docs/build/html
+   # or, from within docs/
+   make livehtml  # starts a web server which reloads as you make changes
 
+Every code example in the docs is a real test, under ``tests/docs``, which the docs include with
+``literalinclude``. Write examples there, never inline in the ``.rst``, so that they are run by the
+test suite (and so cannot go stale). Keep each example file self-contained: a reader should be able
+to copy one and run it. The directory of an example determines the marker it gets, in
+``tests/docs/conftest.py``.
 
 Need help
 ---------
 
 Submit an issue!
-
-.. _Poetry: https://poetry.eustace.io/
