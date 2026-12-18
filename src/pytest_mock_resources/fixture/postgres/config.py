@@ -78,17 +78,32 @@ class PostgresConfig(DockerContainerConfig):
         }
 
     def check_fn(self):
+        """Check that Postgres, rather than only the port Docker publishes, is accepting connections.
+
+        Docker accepts connections on a published port before the server inside is listening.
+        Postgres image also runs a temporary, non-listening server to initialize the database
+        first, so a plain TCP connection is not evidence of postgres itself being up. So a
+        `SSLRequest` is sent which Postgres answers with `S` or `N`.
+        """
         import socket
 
+        ssl_request = b"\x00\x00\x00\x08\x04\xd2\x16\x2f"
+
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(2)
         try:
             s.connect((self.host, int(self.port)))
-        except (OSError, ConnectionRefusedError):
+            s.sendall(ssl_request)
+            response = s.recv(1)
+        except OSError:
+            response = b""
+        finally:
+            s.close()
+
+        if response not in (b"S", b"N"):
             raise ContainerCheckFailed(
                 f"Unable to connect to a presumed Postgres test container via given config: {self}"
             )
-        finally:
-            s.close()
 
 
 def detect_driver(drivername: Optional[str] = None, async_: bool = False) -> str:

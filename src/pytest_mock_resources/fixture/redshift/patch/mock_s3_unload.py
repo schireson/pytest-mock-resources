@@ -20,36 +20,69 @@ def mock_s3_unload_command(statement, cursor):
     )
 
 
+_SYNTAX = (
+    "Redshift fixture only supports S3 Unload statements with the following syntax: "
+    "UNLOAD ('select-statement') TO 's3://object-path/name-prefix'"
+    "authorization 'aws_access_key_id=<aws_access_key_id>;"
+    "aws_secret_access_key=<aws_secret_access_key>'"
+    "[GZIP] [DELIMITER [ AS ] 'delimiter-char']"
+)
+
+
+def _split_query(statement):
+    """Split `UNLOAD (<query>) <rest>` into the query and the rest.
+
+    The query may be a quoted string (in which case it is unquoted) or bare SQL. The tokenizer is
+    used, rather than splitting on whitespace, so that a `to` (or a parenthesis) within a string
+    literal of the query is not mistaken for the end of the query.
+    """
+    with require_extra(sqlglot="redshift"):
+        import sqlglot
+        from sqlglot.errors import TokenError
+        from sqlglot.tokens import TokenType
+
+    parts = statement.strip().rstrip(";").split(None, 1)
+    body = parts[1] if len(parts) > 1 else ""
+    try:
+        tokens = sqlglot.tokenize(body, read="redshift")
+    except TokenError as e:
+        raise ValueError(f"Possibly malformed SELECT Statement. Statement = {statement}") from e
+
+    if not tokens or tokens[0].token_type != TokenType.L_PAREN:
+        raise ValueError(f"Possibly malformed SELECT Statement. Statement = {statement}. {_SYNTAX}")
+
+    depth = 0
+    for index, token in enumerate(tokens):
+        if token.token_type == TokenType.L_PAREN:
+            depth += 1
+        elif token.token_type == TokenType.R_PAREN:
+            depth -= 1
+            if depth == 0:
+                break
+    else:
+        raise ValueError(f"Possibly malformed SELECT Statement. Statement = {statement}. {_SYNTAX}")
+
+    inner = tokens[1:index]
+    if len(inner) == 1 and inner[0].token_type == TokenType.STRING:
+        query = inner[0].text
+    elif inner:
+        query = body[inner[0].start : inner[-1].end + 1]
+    else:
+        query = ""
+
+    return query, body[token.end + 1 :]
+
+
 def _parse_s3_command(statement):
     """Format and Parse 'UNLOAD' command."""
-    statement = strip(statement)
     params = {}
 
-    # deleting 'unload'
-    tokens = statement.split()[1:]
-
     # Fetching select statement
-    select_statement = ""
-    error_flag = False
-    for index, token in enumerate(tokens):
-        if token.lower() == "to":
-            tokens = tokens[index:]
-            break
-        select_statement += " " + token
-    params["select_statement"] = select_statement
-    if error_flag:
-        raise ValueError(
-            "Possibly malformed SELECT Statement. "
-            f"Statement = {statement}"
-            "Redshift fixture only supports S3 Unload statements with the following syntax: "
-            "UNLOAD ('select-statement') TO 's3://object-path/name-prefix'"
-            "authorization 'aws_access_key_id=<aws_access_key_id>;"
-            "aws_secret_access_key=<aws_secret_access_key>'"
-            "[GZIP] [DELIMITER [ AS ] 'delimiter-char']"
-        )
+    params["select_statement"], remainder = _split_query(statement)
+    tokens = remainder.split()
 
     # Fetching s3_uri
-    if tokens.pop(0).lower() != "to":
+    if len(tokens) < 2 or tokens.pop(0).lower() != "to":
         raise ValueError(
             "Possibly malformed S3 URI Format. "
             f"Statement = {statement}"

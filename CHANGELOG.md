@@ -9,6 +9,13 @@
   `create_postgres_config_fixture` is retained as an alias of `postgres_config_fixture`.
 * feat: `pmr_<resource>_container` now yields the fully resolved config, including a dynamically chosen `port=None` port.
 
+* feat: `tables=` accepts declarative model classes (including `DeclarativeBase` subclasses).
+* feat: Add `--no-pmr-cleanup-container`. `--pmr-cleanup-container` no longer forces cleanup over the `pmr_cleanup_container` ini setting.
+* fix: `--no-pmr-cleanup-container` and `pmr_cleanup_container = false` are honored in multiprocess-safe mode, where the main process previously still killed the shared containers.
+* fix: The Postgres/redshift container readiness check now confirms that Postgres answers.
+* feat: Redshift `UNLOAD` mock accepts a quoted query, `UNLOAD ('SELECT ...')`.
+* fix: Replace redshift's sqlparse extra with sqlglot which enables more accurate query rewriting for mocks.
+
 #### Upgrading to 3.0
 
 Some of the overarching goals of 3.0 are:

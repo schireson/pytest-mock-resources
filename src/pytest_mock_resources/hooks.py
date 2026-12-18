@@ -38,11 +38,19 @@ def pytest_addoption(parser):
         help="Enable multiprocess-safe mode",
         dest="pmr_multiprocess_safe",
     )
+    # NOTE: The default is `None` so that an unset flag can defer to the ini file setting.
     group.addoption(
         "--pmr-cleanup-container",
         action="store_true",
-        default=True,
-        help="Optionally disable attempts to cleanup created containers",
+        default=None,
+        help="Kill the containers started by pytest-mock-resources when the session ends",
+        dest="pmr_cleanup_container",
+    )
+    group.addoption(
+        "--no-pmr-cleanup-container",
+        action="store_false",
+        default=None,
+        help="Leave the containers started by pytest-mock-resources running",
         dest="pmr_cleanup_container",
     )
     # NOTE: The default is `None` so that an unset flag can defer to the ini file setting.
@@ -74,6 +82,14 @@ def get_pytest_flag(config, name, *, default=None):
         return value
 
     return config.getini(name)
+
+
+def use_cleanup_container(config):
+    option = getattr(config.option, "pmr_cleanup_container", None)
+    if option is not None:
+        return option
+
+    return config.getini("pmr_cleanup_container")
 
 
 def use_cleanup_databases(config, *, override=None):
@@ -152,6 +168,10 @@ def pytest_sessionfinish(session, exitstatus):
     # `workerinput` will be `None` in only the root pytest call.
     workerinput = getattr(session.config, "workerinput", None)
     if workerinput is not None:
+        return
+
+    # The worker processes leave the (shared) containers to us, so it is on us to honor the setting.
+    if not use_cleanup_container(config):
         return
 
     # docker-based fixtures should be optional based on the selected extras.

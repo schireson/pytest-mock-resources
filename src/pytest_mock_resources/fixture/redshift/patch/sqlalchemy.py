@@ -53,7 +53,7 @@ def receive_before_cursor_execute(_, cursor, statement: str, parameters, context
     if is_create_table(statement):
         statement = strip_redshift_table_options(statement)
 
-    normalized_statement = _preprocess(statement).lower()
+    normalized_statement = statement.strip().lower()
     if normalized_statement.startswith("unload"):
         mock_s3_unload_command(statement, cursor)
         return "SELECT 1", {}
@@ -66,19 +66,31 @@ def receive_before_cursor_execute(_, cursor, statement: str, parameters, context
 
 
 def parse_multiple_statements(statement: str):
-    """Split the given sql statement into a list of individual sql statements."""
-    with require_extra(sqlparse="redshift"):
-        import sqlparse
+    """Split the given sql statement into a list of individual sql statements.
 
-    processed_statement = _preprocess(statement)
-    return [str(statement) for statement in sqlparse.split(processed_statement)]
+    The statement is tokenized, rather than split on `;`, so that semicolons within string
+    literals, comments, and dollar-quoted bodies do not split it. The text of each statement is
+    left untouched.
+    """
+    with require_extra(sqlglot="redshift"):
+        import sqlglot
+        from sqlglot.errors import TokenError
+        from sqlglot.tokens import TokenType
 
+    try:
+        tokens = sqlglot.tokenize(statement, read="redshift")
+    except TokenError:
+        # Let the database report what is wrong with the statement.
+        return [statement]
 
-def _preprocess(statement: str):
-    """Preprocess the input statement."""
-    statement = statement.strip()
-    # Replace any occourance of " with '.
-    statement = statement.replace('"', "'")
-    if statement[-1] != ";":
-        statement += ";"
-    return statement
+    statements = []
+    start = 0
+    for token in tokens:
+        if token.token_type == TokenType.SEMICOLON:
+            statements.append(statement[start : token.start])
+            start = token.end + 1
+    statements.append(statement[start:])
+
+    # Comment-only fragments (i.e. a comment trailing the final `;`) are not statements.
+    statements = [s.strip() for s in statements if sqlglot.tokenize(s, read="redshift")]
+    return statements or [statement]
