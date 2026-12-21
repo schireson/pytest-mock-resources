@@ -45,31 +45,34 @@ def _create_credentials(config):
 def _create_clean_database(config):
     root_engine = connect(config.credentials(config.root_database), isolation_level="AUTOCOMMIT")
 
-    with root_engine.begin() as conn:
-        try:
-            conn.execute(
-                text(
+    try:
+        with root_engine.begin() as conn:
+            try:
+                conn.execute(
+                    text(
+                        """
+                    CREATE TABLE IF NOT EXISTS pytest_mock_resource_db(
+                        id serial
+                    );
                     """
-                CREATE TABLE IF NOT EXISTS pytest_mock_resource_db(
-                    id serial
-                );
-                """
+                    )
                 )
-            )
-        except (sqlalchemy.exc.IntegrityError, sqlalchemy.exc.ProgrammingError):
-            # A race condition may occur during table creation if:
-            #  - another process has already created the table
-            #  - the current process begins creating the table
-            #  - the other process commits the table creation
-            #  - the current process tries to commit the table creation
-            pass
+            except (sqlalchemy.exc.IntegrityError, sqlalchemy.exc.ProgrammingError):
+                # A race condition may occur during table creation if:
+                #  - another process has already created the table
+                #  - the current process begins creating the table
+                #  - the other process commits the table creation
+                #  - the current process tries to commit the table creation
+                pass
 
-        conn.execute(text("INSERT INTO pytest_mock_resource_db VALUES (DEFAULT)"))
-        result = conn.execute(text("SELECT LAST_INSERT_ID()"))
-        id_ = next(iter(result))[0]
-        database_name = f"pytest_mock_resource_db_{id_}"
+            conn.execute(text("INSERT INTO pytest_mock_resource_db VALUES (DEFAULT)"))
+            result = conn.execute(text("SELECT LAST_INSERT_ID()"))
+            id_ = next(iter(result))[0]
+            database_name = f"pytest_mock_resource_db_{id_}"
 
-        conn.execute(text(f"CREATE DATABASE {database_name}"))
+            conn.execute(text(f"CREATE DATABASE {database_name}"))
+    finally:
+        root_engine.dispose()
 
     return database_name
 
@@ -82,6 +85,6 @@ def connect(credentials, **engine_kwargs):
     engine = credentials.create_engine(**engine_kwargs)
 
     # Verify engine is connected
-    engine.connect()
+    engine.connect().close()
 
     return engine

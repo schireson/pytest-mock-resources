@@ -14,5 +14,8 @@ def verify_relational(connection, credentials, session=False):
         connection.execute(text("commit"))
 
     manual_engine = create_engine(credentials.as_url())
-    with manual_engine.connect() as conn:
-        conn.execute(text("select * from foo"))
+    try:
+        with manual_engine.connect() as conn:
+            conn.execute(text("select * from foo"))
+    finally:
+        manual_engine.dispose()

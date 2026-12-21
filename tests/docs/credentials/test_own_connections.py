@@ -13,8 +13,11 @@ def count_with_psycopg2(**config):
 
 def count_with_sqlalchemy(url):
     engine = sqlalchemy.create_engine(url)
-    with engine.connect() as conn:
-        return conn.execute(sqlalchemy.text("SELECT COUNT(*) FROM widget")).scalar()
+    try:
+        with engine.connect() as conn:
+            return conn.execute(sqlalchemy.text("SELECT COUNT(*) FROM widget")).scalar()
+    finally:
+        engine.dispose()
 
 
 postgres = postgres_fixture()

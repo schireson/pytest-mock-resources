@@ -39,6 +39,8 @@ def test_create_clean_database_createdb_template(pmr_postgres_config, pg):
         _produce_clean_database(conn, createdb_template="template0")
         event.remove(conn, "before_execute", before_execute)
 
+    root_engine.dispose()
+
     assert "template0" in statement
 
 

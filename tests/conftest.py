@@ -1,4 +1,5 @@
 import asyncio
+import gc
 
 import pytest
 
@@ -19,6 +20,11 @@ def pytest_runtest_teardown(item):
     `asyncio.run`), which fails whichever unrelated test happens to be running at the time.
     """
     yield
+
+    # Unclosed resources (i.e. a psycopg connection) only warn when garbage collected, and warnings
+    # are errors. Collect now, so that a leak fails the test which leaked, rather than whichever
+    # unrelated test happens to be running when the collector next runs.
+    gc.collect()
 
     try:
         loop = asyncio.get_event_loop()
