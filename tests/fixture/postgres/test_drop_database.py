@@ -9,7 +9,6 @@ from pytest_mock_resources.fixture.postgres.fixture import (
     _async_fixture,
     _sync_fixture,
 )
-from tests import skip_if_not_sqlalchemy2
 
 postgres_default = postgres_fixture()
 postgres_disabled = postgres_fixture(cleanup_databases=False)
@@ -124,7 +123,6 @@ def test_drop_failure_warns_with_database_name(pmr_postgres_container, pmr_postg
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_async_database_is_dropped_when_enabled(pmr_postgres_container, pmr_postgres_config):
     fixture = _async_fixture(pmr_postgres_config, MANAGER_KWARGS, {}, cleanup_databases=True)
     engine, _ = await fixture.__anext__()
@@ -138,7 +136,6 @@ async def test_async_database_is_dropped_when_enabled(pmr_postgres_container, pm
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_async_database_is_kept_when_disabled(pmr_postgres_container, pmr_postgres_config):
     fixture = _async_fixture(pmr_postgres_config, MANAGER_KWARGS, {}, cleanup_databases=False)
     engine, _ = await fixture.__anext__()
@@ -160,7 +157,6 @@ def test_database_is_kept_when_fixture_disables_it(assert_databases_kept, postgr
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_async_database_is_dropped_by_default(
     assert_databases_dropped_async, postgres_default_async
 ):

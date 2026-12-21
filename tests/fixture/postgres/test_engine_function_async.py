@@ -3,7 +3,6 @@ from sqlalchemy import Column, Integer, String, text
 
 from pytest_mock_resources import postgres_fixture
 from pytest_mock_resources.sqlalchemy.compat import declarative_base
-from tests import skip_if_not_sqlalchemy2
 
 Base = declarative_base()
 
@@ -24,7 +23,6 @@ pg = postgres_fixture(Base, insert_user, async_=True)
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_async_engine_function(pg):
     async with pg.begin() as conn:
         query = await conn.execute(text("SELECT name FROM stuffs.user"))

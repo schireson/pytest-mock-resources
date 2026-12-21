@@ -4,7 +4,6 @@ from sqlalchemy.orm import relationship
 
 from pytest_mock_resources import postgres_fixture
 from pytest_mock_resources.sqlalchemy.compat import declarative_base
-from tests import skip_if_not_sqlalchemy2
 
 Base = declarative_base()
 
@@ -39,7 +38,6 @@ pg = postgres_fixture(Base, async_session_function, async_=True, session=True)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("run", range(5))
-@skip_if_not_sqlalchemy2
 async def test_session_function_async(pg, run):
     """Run the test more than once (i.e. 5 times) to ensure fixture is stateless."""
     execute = await pg.execute(text("SELECT * FROM stuffs.object"))
