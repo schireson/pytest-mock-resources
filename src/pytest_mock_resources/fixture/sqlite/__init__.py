@@ -24,7 +24,7 @@ def sqlite_fixture(
         session: Whether to return a session instead of an engine directly. This can
             either be a bool or a callable capable of producing a session.
         decimal_warnings: Whether to show sqlalchemy decimal warnings related to precision loss. The
-            default `False` suppresses these warnings.
+            default `False` suppresses these warnings. (SQLAlchemy 2 does not emit them.)
         postgres_like: Whether to add extra SQLite features which attempt to mimic postgres
             enough to stand in for it for testing.
     """

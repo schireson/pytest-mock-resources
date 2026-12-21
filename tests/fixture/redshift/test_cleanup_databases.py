@@ -3,7 +3,6 @@ from sqlalchemy import text
 
 from pytest_mock_resources import redshift_fixture
 from pytest_mock_resources.fixture.base import asyncio_fixture
-from tests import skip_if_not_sqlalchemy2
 
 redshift_kept = redshift_fixture(cleanup_databases=False)
 redshift_cleaned = redshift_fixture()
@@ -22,7 +21,6 @@ def test_database_is_dropped_by_default(assert_databases_dropped, redshift_clean
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_async_database_is_dropped_by_default(
     assert_databases_dropped_async, redshift_cleaned_async
 ):

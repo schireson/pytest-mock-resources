@@ -28,6 +28,9 @@ Some of the overarching goals of 3.0 are:
 1. Clean up support for old versions of python, old dependencies.
 1. Make declaration of external resources possible/ergonomic.
 
+##### **Minimum supported versions.**
+SQLAlchemy 1.3 is no longer supported. The minimum is now `sqlalchemy>=1.4.24`.
+
 ##### **Removal of "pmr_credentials" attribute from the yielded fixture.**
 
 Some fixtures's clients do not allow monkeypatching on a `pmr_credentials` attribute, and it did not

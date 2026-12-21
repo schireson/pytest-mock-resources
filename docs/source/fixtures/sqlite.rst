@@ -55,7 +55,7 @@ Other options
 -------------
 
 ``decimal_warnings=True`` shows the SQLAlchemy warnings about the precision lost by ``Numeric``
-columns, which are suppressed by default.
+columns, which are suppressed by default. SQLAlchemy 2 does not emit them.
 
 Related
 -------

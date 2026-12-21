@@ -3,7 +3,6 @@ from sqlalchemy import Column, Integer, String, text
 
 from pytest_mock_resources import postgres_fixture, Rows, Statements
 from pytest_mock_resources.sqlalchemy.compat import declarative_base
-from tests import skip_if_not_sqlalchemy2
 
 Base = declarative_base()
 
@@ -33,7 +32,6 @@ pg = postgres_fixture(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("run", range(5))
-@skip_if_not_sqlalchemy2
 async def test_ordered_actions_aysnc_shares_transaction(pg, run):
     async with pg.begin() as conn:
         execute = await conn.execute(text("SELECT * FROM user1"))

@@ -99,7 +99,7 @@ PostgresLikeSQLitePDialect = None
 def make_postgres_like_sqlite_dialect():
     if not hasattr(sqlite_base, "JSON"):
         raise RuntimeError(
-            "Must have sqlalchemy>=1.3.0 in order to make use of the postgres-like sqlite dialect."
+            "Must have sqlalchemy>=1.4 in order to make use of the postgres-like sqlite dialect."
         )
 
     class PostgresLikeTypeCompiler(sqlite_base.SQLiteTypeCompiler):
@@ -225,7 +225,7 @@ def sqlite_fixture(
         session: Whether to return a session instead of an engine directly. This can
             either be a bool or a callable capable of producing a session.
         decimal_warnings: Whether to show sqlalchemy decimal warnings related to precision loss. The
-            default `False` suppresses these warnings.
+            default `False` suppresses these warnings. (SQLAlchemy 2 does not emit them.)
         postgres_like: Whether to add extra SQLite features which attempt to mimic postgres
             enough to stand in for it for testing.
     """

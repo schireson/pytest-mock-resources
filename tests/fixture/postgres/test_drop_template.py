@@ -10,7 +10,6 @@ from pytest_mock_resources.fixture.postgres.fixture import (
     _sync_fixture,
 )
 from pytest_mock_resources.templates import drop_templates
-from tests import skip_if_not_sqlalchemy2
 from tests.fixture.postgres.test_drop_database import (
     drop_database,
     drop_database_async,
@@ -118,7 +117,6 @@ def test_template_drop_failure_warns_with_template_name(
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_async_template_is_dropped_when_templates_are_dropped(
     pmr_postgres_container, pmr_postgres_config
 ):
@@ -138,7 +136,6 @@ async def test_async_template_is_dropped_when_templates_are_dropped(
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_async_template_is_kept_when_cleanup_is_disabled(
     pmr_postgres_container, pmr_postgres_config
 ):

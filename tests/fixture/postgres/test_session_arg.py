@@ -3,7 +3,6 @@ from sqlalchemy import Column, Integer, SmallInteger
 
 from pytest_mock_resources import postgres_fixture, Rows
 from pytest_mock_resources.sqlalchemy.compat import declarative_base, select
-from tests import skip_if_not_sqlalchemy2
 
 Base = declarative_base()
 
@@ -36,7 +35,6 @@ def test_session_pg(pg):
 
 
 @pytest.mark.asyncio
-@skip_if_not_sqlalchemy2
 async def test_session_pg_async(pg_async):
     result = (await pg_async.execute(select(Quarter))).scalars().one()
     assert result.id == 1
