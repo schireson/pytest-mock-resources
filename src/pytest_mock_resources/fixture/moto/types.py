@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import time
+import secrets
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -11,6 +11,15 @@ if TYPE_CHECKING:
 else:
     # Avoid NameError. This is being defensive because the annotation shouldn't actually be evaluated.
     Boto3Session = object
+
+
+def generate_account_id() -> str:
+    """Generate a random 12-digit account id, which moto uses to isolate state between accounts.
+
+    The id must be unique across fixtures created concurrently (in different processes, or in the
+    same instant), so it cannot be derived from the time.
+    """
+    return str(secrets.randbelow(10**12)).zfill(12)
 
 
 @dataclass
@@ -26,8 +35,7 @@ class Credentials:
         cls, url: str, account_id: str | None = None, region_name: str = "us-east-1"
     ):
         if account_id is None:
-            # Attempt at a cross-process way of generating unique 12-character integers.
-            account_id = str(time.time_ns())[:12]
+            account_id = generate_account_id()
 
         with require_extra(boto3="moto"):
             import boto3

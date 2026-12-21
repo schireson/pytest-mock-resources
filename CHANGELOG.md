@@ -11,10 +11,11 @@
 
 * feat: `tables=` accepts declarative model classes (including `DeclarativeBase` subclasses).
 * feat: Add `--no-pmr-cleanup-container`. `--pmr-cleanup-container` no longer forces cleanup over the `pmr_cleanup_container` ini setting.
-* fix: `--no-pmr-cleanup-container` and `pmr_cleanup_container = false` are honored in multiprocess-safe mode, where the main process previously still killed the shared containers.
-* fix: The Postgres/redshift container readiness check now confirms that Postgres answers.
 * feat: Redshift `UNLOAD` mock accepts a quoted query, `UNLOAD ('SELECT ...')`.
+* fix: The Postgres/redshift container readiness check now confirms that Postgres answers.
+* fix: `--no-pmr-cleanup-container` and `pmr_cleanup_container = false` are honored in multiprocess-safe mode.
 * fix: Replace redshift's sqlparse extra with sqlglot which enables more accurate query rewriting for mocks.
+* fix: Moto xdist account-id creation to ensure no cross-test state contamination.
 
 #### Upgrading to 3.0
 
