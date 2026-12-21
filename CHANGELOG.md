@@ -29,7 +29,7 @@ Some of the overarching goals of 3.0 are:
 1. Make declaration of external resources possible/ergonomic.
 
 ##### **Minimum supported versions.**
-SQLAlchemy 1.3 is no longer supported. The minimum is now `sqlalchemy>=1.4.24`.
+SQLAlchemy 1.3 is no longer supported. The minimum is now `sqlalchemy>=1.4.24`. The oldest `pytest-asyncio` we test against is 0.23 (earlier versions may continue to work, but are not tested).
 
 ##### **Removal of "pmr_credentials" attribute from the yielded fixture.**
 

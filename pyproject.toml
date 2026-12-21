@@ -52,7 +52,7 @@ dev = [
     "pytest<8",
     "redis<6",
     "mypy>=1.0",
-    "pytest-asyncio",
+    "pytest-asyncio>=0.23",
     "pytest-xdist",
     "responses>=0.23.0",
     "ruff==0.1.15",
@@ -125,8 +125,6 @@ filterwarnings = [
     "ignore:datetime.datetime.utcnow.*:DeprecationWarning",
     "ignore:'asyncio\\..*' is deprecated.*:DeprecationWarning",
     "ignore:Module globals.*:DeprecationWarning",
-    # Old pytest-asyncio versions (tested in CI as our minimum) use marker-style hookimpls.
-    "ignore:The hookimpl .* uses old-style configuration options:pytest.PytestDeprecationWarning",
     # Old SQLAlchemy versions (tested in CI as our minimum) predate SQL Server 2025 (major version 17).
     "ignore:Unrecognized server version info",
 ]
