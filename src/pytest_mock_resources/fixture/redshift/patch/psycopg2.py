@@ -7,8 +7,8 @@ from pytest_mock_resources.fixture.postgres.config import PostgresConfig
 from pytest_mock_resources.fixture.redshift.patch.mock_s3_copy import mock_s3_copy_command, strip
 from pytest_mock_resources.fixture.redshift.patch.mock_s3_unload import mock_s3_unload_command
 from pytest_mock_resources.fixture.redshift.patch.redshift_ddl import (
-    is_create_table,
-    strip_redshift_table_options,
+    is_redshift_ddl,
+    rewrite_redshift_ddl,
 )
 
 
@@ -43,14 +43,14 @@ def mock_psycopg2_connect(config: PostgresConfig, database: str, _connect):
             if isinstance(sql, Executable):
                 return super().execute(sql, args)
 
-            if is_create_table(sql):
-                sql = strip_redshift_table_options(sql)
+            if isinstance(sql, str) and is_redshift_ddl(sql):
+                sql = rewrite_redshift_ddl(sql)
 
-            if strip(sql).lower().startswith("copy"):
+            if isinstance(sql, str) and strip(sql).lower().startswith("copy"):
                 mock_s3_copy_command(sql, self)
                 sql = "commit"
 
-            if strip(sql).lower().startswith("unload"):
+            if isinstance(sql, str) and strip(sql).lower().startswith("unload"):
                 mock_s3_unload_command(sql, self)
                 sql = "commit"
 
