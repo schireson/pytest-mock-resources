@@ -153,27 +153,19 @@ def _assert_unenforced_constraints(engine):
     with engine.begin() as conn:
         # Duplicate primary key and duplicate unique value succeed.
         conn.execute(
-            ConstraintParent.__table__.insert().values(
-                id=1, email="dup@example.com", name="first"
-            )
+            ConstraintParent.__table__.insert().values(id=1, email="dup@example.com", name="first")
         )
         conn.execute(
-            ConstraintParent.__table__.insert().values(
-                id=1, email="dup@example.com", name="second"
-            )
+            ConstraintParent.__table__.insert().values(id=1, email="dup@example.com", name="second")
         )
         assert conn.execute(text("SELECT COUNT(*) FROM constraint_parent")).scalar() == 2
 
         # Duplicate composite primary key, duplicate unique, and unreferenced foreign key succeed.
         conn.execute(
-            ConstraintChild.__table__.insert().values(
-                id1=10, id2=20, parent_id=99999, code="same"
-            )
+            ConstraintChild.__table__.insert().values(id1=10, id2=20, parent_id=99999, code="same")
         )
         conn.execute(
-            ConstraintChild.__table__.insert().values(
-                id1=10, id2=20, parent_id=88888, code="same"
-            )
+            ConstraintChild.__table__.insert().values(id1=10, id2=20, parent_id=88888, code="same")
         )
         assert conn.execute(text("SELECT COUNT(*) FROM constraint_child")).scalar() == 2
 
@@ -239,12 +231,8 @@ def test_redshift_raw_sql_and_alter_table_constraints(redshift):
         )
 
         # Duplicate PK, duplicate UNIQUE, and unreferenced FK all succeed.
-        conn.execute(
-            text("INSERT INTO raw_parent (id, email, label) VALUES (1, 'x@y.com', 'a')")
-        )
-        conn.execute(
-            text("INSERT INTO raw_parent (id, email, label) VALUES (1, 'x@y.com', 'b')")
-        )
+        conn.execute(text("INSERT INTO raw_parent (id, email, label) VALUES (1, 'x@y.com', 'a')"))
+        conn.execute(text("INSERT INTO raw_parent (id, email, label) VALUES (1, 'x@y.com', 'b')"))
         conn.execute(text("INSERT INTO raw_child (a, b, parent_id) VALUES (1, 2, 999)"))
         conn.execute(text("INSERT INTO raw_child (a, b, parent_id) VALUES (1, 2, 888)"))
 

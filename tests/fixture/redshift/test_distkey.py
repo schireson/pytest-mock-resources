@@ -12,10 +12,8 @@ from sqlalchemy.schema import CreateTable
 from pytest_mock_resources import postgres_fixture, redshift_fixture
 from pytest_mock_resources.fixture.postgres import fixture as pg_fixture
 from pytest_mock_resources.fixture.redshift import fixture as rs_fixture
-from pytest_mock_resources.fixture.redshift.patch import (
-    psycopg2 as rs_psycopg2,
-    sqlalchemy as rs_sqlalchemy,
-)
+from pytest_mock_resources.fixture.redshift.patch import psycopg2 as rs_psycopg2
+from pytest_mock_resources.fixture.redshift.patch import sqlalchemy as rs_sqlalchemy
 from pytest_mock_resources.fixture.redshift.patch.redshift_ddl import (
     is_alter_table,
     is_create_table,

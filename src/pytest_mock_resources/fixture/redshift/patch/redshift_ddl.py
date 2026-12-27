@@ -7,8 +7,10 @@ Since the fixture is backed by PostgreSQL, DDL statements must have
 Redshift-only table options and unenforced constraints removed before
 forwarding to the cursor.
 """
+
 import functools
 import re
+from typing import ClassVar
 
 from pytest_mock_resources.extras import require_extra
 
@@ -107,7 +109,7 @@ def _postgres_dialect():
 
     class _RedshiftBackedPostgres(Postgres):
         class Generator(Postgres.Generator):
-            TRANSFORMS = {
+            TRANSFORMS: ClassVar[dict] = {
                 k: v for k, v in Postgres.Generator.TRANSFORMS.items() if k is not exp.ColumnDef
             }
 
