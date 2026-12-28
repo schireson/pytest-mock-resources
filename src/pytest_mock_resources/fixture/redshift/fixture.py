@@ -47,6 +47,7 @@ def redshift_fixture(
             async_=async_,
             fixture="redshift",
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
+            configure_engine=sqlalchemy.register_redshift_behavior,
         )
 
     @pytest.fixture(scope=scope)
@@ -58,8 +59,8 @@ def redshift_fixture(
             fixture="redshift",
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
             credentials=companion_value(request, "credentials", lambda: None),
+            configure_engine=sqlalchemy.register_redshift_behavior,
         ):
-            sqlalchemy.register_redshift_behavior(engine)
             with psycopg2.patch_connect(pmr_redshift_container, engine.url.database):
                 yield conn
 
@@ -71,9 +72,9 @@ def redshift_fixture(
             fixture="redshift",
             cleanup_databases=use_cleanup_databases(pytestconfig, override=cleanup_databases),
             credentials=companion_value(request, "credentials", lambda: None),
+            configure_engine=sqlalchemy.register_redshift_behavior,
         )
-        async for engine, conn in fixture:
-            sqlalchemy.register_redshift_behavior(engine.sync_engine)
+        async for _, conn in fixture:
             yield conn
 
     client = asyncio_fixture(_async, scope=scope) if async_ else _sync

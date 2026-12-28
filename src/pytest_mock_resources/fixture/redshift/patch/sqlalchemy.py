@@ -7,8 +7,8 @@ from pytest_mock_resources.extras import require_extra
 from pytest_mock_resources.fixture.redshift.patch.mock_s3_copy import mock_s3_copy_command
 from pytest_mock_resources.fixture.redshift.patch.mock_s3_unload import mock_s3_unload_command
 from pytest_mock_resources.fixture.redshift.patch.redshift_ddl import (
-    is_create_table,
-    strip_redshift_table_options,
+    is_redshift_ddl,
+    rewrite_redshift_ddl,
 )
 
 
@@ -34,6 +34,8 @@ def receive_before_execute(
 
     cursor = conn.connection.cursor()
     for statement in statements:
+        if is_redshift_ddl(statement):
+            statement = rewrite_redshift_ddl(statement)
         cursor.execute(statement, *multiparams, **params)
 
     return final_statement, multiparams, params
@@ -50,8 +52,8 @@ def receive_before_cursor_execute(_, cursor, statement: str, parameters, context
     we return a no-op query to be executed by sqlalchemy for certain kinds of supported
     extra features.
     """
-    if is_create_table(statement):
-        statement = strip_redshift_table_options(statement)
+    if is_redshift_ddl(statement):
+        statement = rewrite_redshift_ddl(statement)
 
     normalized_statement = statement.strip().lower()
     if normalized_statement.startswith("unload"):

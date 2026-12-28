@@ -1,5 +1,5 @@
 import logging
-from typing import cast, Optional
+from typing import Callable, cast, Optional
 
 import pytest
 import sqlalchemy
@@ -106,6 +106,7 @@ def _credentials_fixture(
     async_,
     fixture="postgres",
     cleanup_databases,
+    configure_engine: Optional[Callable[[Engine], None]] = None,
 ):
     """Provide the credentials of a new per-test database, for the `credentials` companion fixture.
 
@@ -120,6 +121,7 @@ def _credentials_fixture(
                 engine_kwargs,
                 fixture=fixture,
                 cleanup_databases=cleanup_databases,
+                configure_engine=configure_engine,
             )
         )
     else:
@@ -129,6 +131,7 @@ def _credentials_fixture(
             engine_kwargs,
             fixture=fixture,
             cleanup_databases=cleanup_databases,
+            configure_engine=configure_engine,
         )
 
     try:
@@ -150,6 +153,7 @@ def _sync_fixture(
     fixture="postgres",
     cleanup_databases,
     credentials: Optional[Credentials] = None,
+    configure_engine: Optional[Callable[[Engine], None]] = None,
 ):
     """Manage an engine for the database of `credentials`, or else for a new database."""
     owned = credentials is None
@@ -160,11 +164,14 @@ def _sync_fixture(
             engine_kwargs,
             fixture=fixture,
             cleanup_databases=cleanup_databases,
+            configure_engine=configure_engine,
         )
 
     try:
         engine_manager = create_fixture_manager(**engine_manager_kwargs, fixture=fixture)
-        engine = credentials.create_engine(**engine_kwargs)
+        engine = cast(Engine, credentials.create_engine(**engine_kwargs))
+        if configure_engine is not None:
+            configure_engine(engine)
         yield from engine_manager.manage_sync(engine, credentials=credentials)
 
     finally:
@@ -180,6 +187,7 @@ async def _async_fixture(
     fixture="postgres",
     cleanup_databases,
     credentials: Optional[Credentials] = None,
+    configure_engine: Optional[Callable[[Engine], None]] = None,
 ):
     """Manage an engine for the database of `credentials`, or else for a new database."""
     owned = credentials is None
@@ -190,11 +198,14 @@ async def _async_fixture(
             engine_kwargs,
             fixture=fixture,
             cleanup_databases=cleanup_databases,
+            configure_engine=configure_engine,
         )
 
     try:
         engine_manager = create_fixture_manager(**engine_manager_kwargs, fixture=fixture)
         engine = credentials.create_engine(**engine_kwargs)
+        if configure_engine is not None:
+            configure_engine(engine.sync_engine)
         async for engine, conn in engine_manager.manage_async(engine, credentials=credentials):
             yield engine, conn
 
@@ -210,6 +221,7 @@ def _provision_sync(
     *,
     fixture,
     cleanup_databases,
+    configure_engine: Optional[Callable[[Engine], None]] = None,
 ) -> Credentials:
     root_engine = cast(Engine, pmr_config.credentials(pmr_config.root_database).create_engine())
     conn = retry(root_engine.connect, retries=DEFAULT_RETRIES)
@@ -237,6 +249,8 @@ def _provision_sync(
             Engine,
             pmr_config.credentials(template_database).create_engine(**engine_kwargs),
         )
+        if configure_engine is not None:
+            configure_engine(template_engine)
         with template_engine.connect() as conn:
             with conn.begin() as trans:
                 template_manager.run_static_actions(conn)
@@ -265,6 +279,7 @@ async def _provision_async(
     *,
     fixture,
     cleanup_databases,
+    configure_engine: Optional[Callable[[Engine], None]] = None,
 ) -> Credentials:
     root_engine = pmr_config.credentials(pmr_config.root_database, async_=True).create_engine(
         autocommit=True
@@ -288,6 +303,8 @@ async def _provision_async(
         engine = pmr_config.credentials(template_database, async_=True).create_engine(
             **engine_kwargs
         )
+        if configure_engine is not None:
+            configure_engine(engine.sync_engine)
         async with engine.begin() as conn:
             await conn.run_sync(template_manager.run_static_actions)
             await conn.commit()
