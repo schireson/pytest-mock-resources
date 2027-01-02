@@ -27,7 +27,7 @@ Tests
 
 The package doesn't stop you from running tests in parallel, such as with ``pytest-xdist``, so
 ``make test`` runs the tests in a few different modes. You can simply run ``pytest``, or a subset,
-i.e. ``pytest tests/fixture/test_sqlite.py``. Tests which need a resource are marked with its name,
+i.e. ``pytest tests/fixture/sqlite/test_foreign_keys.py``. Tests which need a resource are marked with its name,
 so ``pytest -m 'not postgres and not mongo'`` skips them.
 
 Docs
